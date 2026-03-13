@@ -34,6 +34,17 @@ class HCraftExampleApp extends StatelessWidget {
           title: 'HCraft Preview',
           color: const Color(0xFF2563EB),
           initialRoute: '/',
+          pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) {
+            return PageRouteBuilder<T>(
+              settings: settings,
+              pageBuilder: (context, animation, secondaryAnimation) =>
+                  builder(context),
+              transitionsBuilder:
+                  (context, animation, secondaryAnimation, child) {
+                return FadeTransition(opacity: animation, child: child);
+              },
+            );
+          },
           routes: {
             '/': (_) => const GalleryPage(),
             '/button': (_) => const ButtonPreview(),
