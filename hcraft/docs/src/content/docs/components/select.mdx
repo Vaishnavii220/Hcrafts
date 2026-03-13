@@ -1,0 +1,125 @@
+---
+title: HCraftSelect
+description: A dropdown selection component with search, multi-select, and generic type support.
+---
+
+## Overview
+
+`HCraftSelect<T>` is a dropdown picker that supports single and multi-selection, searchable filtering, labels, and disabled states. Items are defined using `HCraftSelectItem<T>` with a label and typed value.
+
+## Preview
+
+<iframe src="https://hcraft-preview.vercel.app/#/select" width="100%" height="400" style="border: 1px solid #e5e7eb; border-radius: 8px; background: #fff;"></iframe>
+
+## Usage
+
+```dart
+import 'package:hcraft/hcraft.dart';
+
+HCraftSelect<String>(
+  label: 'Country',
+  placeholder: 'Select a country',
+  items: [
+    HCraftSelectItem(label: 'United States', value: 'us'),
+    HCraftSelectItem(label: 'United Kingdom', value: 'uk'),
+    HCraftSelectItem(label: 'Germany', value: 'de'),
+  ],
+  value: 'us',
+  onChanged: (value) {
+    print('Selected: $value');
+  },
+)
+```
+
+## Variants
+
+### Single Select
+
+```dart
+HCraftSelect<String>(
+  label: 'Framework',
+  placeholder: 'Choose a framework',
+  items: [
+    HCraftSelectItem(label: 'Flutter', value: 'flutter'),
+    HCraftSelectItem(label: 'React Native', value: 'rn'),
+    HCraftSelectItem(label: 'SwiftUI', value: 'swiftui'),
+  ],
+  onChanged: (value) {},
+)
+```
+
+### Multi Select
+
+```dart
+HCraftSelect<String>(
+  label: 'Tags',
+  placeholder: 'Select tags',
+  multiSelect: true,
+  items: [
+    HCraftSelectItem(label: 'Bug', value: 'bug'),
+    HCraftSelectItem(label: 'Feature', value: 'feature'),
+    HCraftSelectItem(label: 'Enhancement', value: 'enhancement'),
+  ],
+  values: ['bug', 'feature'],
+  onMultiChanged: (values) {
+    print('Selected: $values');
+  },
+)
+```
+
+### Searchable
+
+```dart
+HCraftSelect<String>(
+  label: 'Language',
+  placeholder: 'Search languages...',
+  searchable: true,
+  items: [
+    HCraftSelectItem(label: 'Dart', value: 'dart'),
+    HCraftSelectItem(label: 'Kotlin', value: 'kotlin'),
+    HCraftSelectItem(label: 'Swift', value: 'swift'),
+    HCraftSelectItem(label: 'TypeScript', value: 'ts'),
+  ],
+  onChanged: (value) {},
+)
+```
+
+### Disabled
+
+```dart
+HCraftSelect<String>(
+  label: 'Role',
+  placeholder: 'Select a role',
+  disabled: true,
+  items: [
+    HCraftSelectItem(label: 'Admin', value: 'admin'),
+    HCraftSelectItem(label: 'User', value: 'user'),
+  ],
+  value: 'admin',
+  onChanged: (value) {},
+)
+```
+
+## Props
+
+### HCraftSelect&lt;T&gt;
+
+| Name | Type | Default | Description |
+|------|------|---------|-------------|
+| `items` | `List<HCraftSelectItem<T>>` | **required** | The list of selectable items. |
+| `value` | `T?` | `null` | Currently selected value (single select mode). |
+| `values` | `List<T>?` | `null` | Currently selected values (multi-select mode). |
+| `onChanged` | `ValueChanged<T?>?` | `null` | Called when the selection changes in single select mode. |
+| `onMultiChanged` | `ValueChanged<List<T>>?` | `null` | Called when the selection changes in multi-select mode. |
+| `placeholder` | `String?` | `null` | Hint text shown when no value is selected. |
+| `label` | `String?` | `null` | Label displayed above the select dropdown. |
+| `disabled` | `bool` | `false` | When `true`, the select is non-interactive. |
+| `searchable` | `bool` | `false` | When `true`, shows a search field to filter items. |
+| `multiSelect` | `bool` | `false` | When `true`, allows selecting multiple items. |
+
+### HCraftSelectItem&lt;T&gt;
+
+| Name | Type | Default | Description |
+|------|------|---------|-------------|
+| `label` | `String` | **required** | Display text for the item. |
+| `value` | `T` | **required** | The typed value associated with this item. |

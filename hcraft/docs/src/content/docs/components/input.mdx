@@ -1,0 +1,100 @@
+---
+title: HCraftInput
+description: A text input component with support for labels, error states, password visibility, and prefix/suffix icons.
+---
+
+## Overview
+
+`HCraftInput` provides a styled text field with built-in support for labels, placeholders, validation error messages, password toggling, and decorative icons. It wraps Flutter's text editing capabilities with a consistent design system.
+
+## Preview
+
+<iframe src="https://hcraft-preview.vercel.app/#/input" width="100%" height="400" style="border: 1px solid #e5e7eb; border-radius: 8px; background: #fff;"></iframe>
+
+## Usage
+
+```dart
+import 'package:hcraft/hcraft.dart';
+
+HCraftInput(
+  label: 'Email',
+  placeholder: 'you@example.com',
+  onChanged: (value) {
+    print('Input: $value');
+  },
+)
+```
+
+## Variants
+
+### Default
+
+```dart
+HCraftInput(
+  label: 'Username',
+  placeholder: 'Enter your username',
+  variant: HCraftInputVariant.defaultInput,
+)
+```
+
+### Disabled
+
+```dart
+HCraftInput(
+  label: 'Username',
+  placeholder: 'Cannot edit',
+  variant: HCraftInputVariant.disabled,
+)
+```
+
+### Error
+
+```dart
+HCraftInput(
+  label: 'Email',
+  placeholder: 'you@example.com',
+  variant: HCraftInputVariant.error,
+  errorText: 'Please enter a valid email address.',
+)
+```
+
+### Password
+
+```dart
+HCraftInput(
+  label: 'Password',
+  placeholder: 'Enter your password',
+  variant: HCraftInputVariant.password,
+  obscureText: true,
+)
+```
+
+### With Icons
+
+```dart
+HCraftInput(
+  label: 'Search',
+  placeholder: 'Search...',
+  prefixIcon: Icon(Icons.search),
+  suffixIcon: Icon(Icons.clear),
+)
+```
+
+## Props
+
+| Name | Type | Default | Description |
+|------|------|---------|-------------|
+| `placeholder` | `String?` | `null` | Hint text shown when the input is empty. |
+| `label` | `String?` | `null` | Label displayed above the input field. |
+| `errorText` | `String?` | `null` | Error message displayed below the input. |
+| `variant` | `HCraftInputVariant` | `defaultInput` | Visual variant: `defaultInput`, `disabled`, `error`, `password`. |
+| `controller` | `TextEditingController?` | `null` | External text editing controller. |
+| `onChanged` | `ValueChanged<String>?` | `null` | Called when the input text changes. |
+| `onSubmitted` | `ValueChanged<String>?` | `null` | Called when the user submits the input (e.g., presses Enter). |
+| `prefixIcon` | `Widget?` | `null` | Widget displayed at the start of the input. |
+| `suffixIcon` | `Widget?` | `null` | Widget displayed at the end of the input. |
+| `obscureText` | `bool` | `false` | When `true`, hides the input text for password fields. |
+| `keyboardType` | `TextInputType?` | `null` | The type of keyboard to display (e.g., `TextInputType.emailAddress`). |
+| `maxLines` | `int` | `1` | Maximum number of lines. Set to `null` for unlimited. |
+| `autofocus` | `bool` | `false` | When `true`, the input is focused automatically on mount. |
+| `focusNode` | `FocusNode?` | `null` | External focus node for programmatic focus management. |

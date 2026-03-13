@@ -1,0 +1,79 @@
+---
+title: HCraftSwitch
+description: A toggle switch component for binary on/off settings with optional label and description.
+---
+
+## Overview
+
+`HCraftSwitch` is a toggle control for binary choices such as enabling or disabling a feature. It supports label text, a secondary description, and a disabled state.
+
+## Preview
+
+<iframe src="https://hcraft-preview.vercel.app/#/switch" width="100%" height="400" style="border: 1px solid #e5e7eb; border-radius: 8px; background: #fff;"></iframe>
+
+## Usage
+
+```dart
+import 'package:hcraft/hcraft.dart';
+
+HCraftSwitch(
+  value: true,
+  label: 'Airplane Mode',
+  onChanged: (value) {
+    print('Switch: $value');
+  },
+)
+```
+
+## Variants
+
+### Off
+
+```dart
+HCraftSwitch(
+  value: false,
+  label: 'Notifications',
+  onChanged: (value) {},
+)
+```
+
+### On
+
+```dart
+HCraftSwitch(
+  value: true,
+  label: 'Notifications',
+  onChanged: (value) {},
+)
+```
+
+### With Description
+
+```dart
+HCraftSwitch(
+  value: false,
+  label: 'Dark Mode',
+  description: 'Use dark theme across the application.',
+  onChanged: (value) {},
+)
+```
+
+### Disabled
+
+```dart
+HCraftSwitch(
+  value: true,
+  label: 'Always on',
+  disabled: true,
+)
+```
+
+## Props
+
+| Name | Type | Default | Description |
+|------|------|---------|-------------|
+| `value` | `bool` | **required** | Current toggle state. |
+| `onChanged` | `ValueChanged<bool>?` | `null` | Called when the switch is toggled. When `null`, the switch is read-only. |
+| `label` | `String?` | `null` | Text label displayed next to the switch. |
+| `description` | `String?` | `null` | Secondary description text shown below the label. |
+| `disabled` | `bool` | `false` | When `true`, the switch is visually dimmed and non-interactive. |

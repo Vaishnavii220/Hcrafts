@@ -1,0 +1,106 @@
+---
+title: HCraftChip
+description: A compact interactive element for filters, tags, and selections with removable, selectable, and icon variants.
+---
+
+## Overview
+
+`HCraftChip` is a small interactive element used for filtering, tagging, or representing selections. It supports tap and remove callbacks, a selected state, and optional leading icons.
+
+## Preview
+
+<iframe src="https://hcraft-preview.vercel.app/#/chip" width="100%" height="400" style="border: 1px solid #e5e7eb; border-radius: 8px; background: #fff;"></iframe>
+
+## Usage
+
+```dart
+import 'package:hcraft/hcraft.dart';
+
+HCraftChip(
+  label: 'Flutter',
+  variant: HCraftChipVariant.defaultChip,
+  onTap: () {
+    print('Chip tapped');
+  },
+)
+```
+
+## Variants
+
+### Default
+
+```dart
+HCraftChip(
+  label: 'Tag',
+  variant: HCraftChipVariant.defaultChip,
+)
+```
+
+### Removable
+
+```dart
+HCraftChip(
+  label: 'Removable',
+  variant: HCraftChipVariant.removable,
+  onRemove: () {
+    print('Chip removed');
+  },
+)
+```
+
+### Selectable
+
+```dart
+HCraftChip(
+  label: 'Selectable',
+  variant: HCraftChipVariant.selectable,
+  selected: true,
+  onTap: () {
+    // Toggle selected state
+  },
+)
+```
+
+### With Icon
+
+```dart
+HCraftChip(
+  label: 'Location',
+  variant: HCraftChipVariant.icon,
+  icon: Icon(Icons.location_on, size: 14),
+)
+```
+
+### Sizes
+
+```dart
+Row(
+  children: [
+    HCraftChip(label: 'Small', size: HCraftChipSize.sm),
+    HCraftChip(label: 'Medium', size: HCraftChipSize.md),
+    HCraftChip(label: 'Large', size: HCraftChipSize.lg),
+  ],
+)
+```
+
+### Disabled
+
+```dart
+HCraftChip(
+  label: 'Disabled',
+  disabled: true,
+)
+```
+
+## Props
+
+| Name | Type | Default | Description |
+|------|------|---------|-------------|
+| `label` | `String` | **required** | Text displayed inside the chip. |
+| `variant` | `HCraftChipVariant` | `defaultChip` | Visual style: `defaultChip`, `removable`, `selectable`, `icon`. |
+| `size` | `HCraftChipSize` | `md` | Size of the chip: `sm`, `md`, `lg`. |
+| `selected` | `bool` | `false` | When `true`, the chip is visually highlighted as selected. |
+| `onTap` | `VoidCallback?` | `null` | Callback triggered when the chip is tapped. |
+| `onRemove` | `VoidCallback?` | `null` | Callback triggered when the remove button is pressed (removable variant). |
+| `icon` | `Widget?` | `null` | Optional leading icon widget. |
+| `disabled` | `bool` | `false` | When `true`, the chip is visually dimmed and non-interactive. |

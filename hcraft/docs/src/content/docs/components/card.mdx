@@ -1,0 +1,84 @@
+---
+title: HCraftCard
+description: A container component for grouping related content with optional header, footer, and click interaction.
+---
+
+## Overview
+
+`HCraftCard` is a surface-level container used to group and visually separate related content. It supports header and footer slots, multiple visual styles, click handling, and custom dimensions.
+
+## Preview
+
+<iframe src="https://hcraft-preview.vercel.app/#/card" width="100%" height="400" style="border: 1px solid #e5e7eb; border-radius: 8px; background: #fff;"></iframe>
+
+## Usage
+
+```dart
+import 'package:hcraft/hcraft.dart';
+
+HCraftCard(
+  header: Text('Card Title'),
+  child: Text('This is the card body content.'),
+  footer: HCraftButton(
+    label: 'Action',
+    onPressed: () {},
+  ),
+)
+```
+
+## Variants
+
+### Default
+
+```dart
+HCraftCard(
+  variant: HCraftCardVariant.defaultCard,
+  child: Text('Default card with subtle background.'),
+)
+```
+
+### Bordered
+
+```dart
+HCraftCard(
+  variant: HCraftCardVariant.bordered,
+  header: Text('Bordered Card'),
+  child: Text('Card with a visible border.'),
+)
+```
+
+### Elevated
+
+```dart
+HCraftCard(
+  variant: HCraftCardVariant.elevated,
+  header: Text('Elevated Card'),
+  child: Text('Card with a drop shadow for depth.'),
+)
+```
+
+### Clickable
+
+```dart
+HCraftCard(
+  variant: HCraftCardVariant.clickable,
+  header: Text('Clickable Card'),
+  child: Text('Tap this card to trigger an action.'),
+  onTap: () {
+    print('Card tapped');
+  },
+)
+```
+
+## Props
+
+| Name | Type | Default | Description |
+|------|------|---------|-------------|
+| `variant` | `HCraftCardVariant` | `defaultCard` | Visual style: `defaultCard`, `bordered`, `elevated`, `clickable`. |
+| `child` | `Widget?` | `null` | The main body content of the card. |
+| `header` | `Widget?` | `null` | Widget displayed at the top of the card. |
+| `footer` | `Widget?` | `null` | Widget displayed at the bottom of the card. |
+| `onTap` | `VoidCallback?` | `null` | Callback triggered when the card is tapped. Adds a hover/press effect. |
+| `padding` | `EdgeInsetsGeometry?` | `null` | Custom padding inside the card. |
+| `width` | `double?` | `null` | Optional fixed width for the card. |
+| `height` | `double?` | `null` | Optional fixed height for the card. |

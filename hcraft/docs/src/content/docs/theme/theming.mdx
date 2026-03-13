@@ -1,0 +1,88 @@
+---
+title: Theming
+description: Customize every HCraft widget from one place.
+---
+
+## Theme Setup
+
+Wrap your app with `HCraftTheme` and pass custom values:
+
+```dart
+HCraftTheme(
+  colorScheme: HCraftColorScheme(
+    primary: Color(0xFF2563EB),
+    secondary: Color(0xFF64748B),
+    destructive: Color(0xFFEF4444),
+    background: Color(0xFFFFFFFF),
+    surface: Color(0xFFF9FAFB),
+    border: Color(0xFFE5E7EB),
+    text: Color(0xFF111827),
+    textMuted: Color(0xFF6B7280),
+  ),
+  borderRadius: HCraftRadius.md,
+  fontFamily: 'Inter',
+  spacing: HCraftSpacing.comfortable,
+  child: MyApp(),
+)
+```
+
+## Color Scheme
+
+| Property | Description |
+|----------|-------------|
+| `primary` | Main brand color — buttons, focus rings, active states |
+| `secondary` | Secondary actions and accents |
+| `destructive` | Delete, error, danger actions |
+| `background` | Page background |
+| `surface` | Card backgrounds, hover fills |
+| `border` | Borders and dividers |
+| `text` | Primary text color |
+| `textMuted` | Secondary/placeholder text |
+
+## Border Radius
+
+| Value | Size |
+|-------|------|
+| `HCraftRadius.sm` | 4px |
+| `HCraftRadius.md` | 8px (default) |
+| `HCraftRadius.lg` | 12px |
+| `HCraftRadius.full` | 9999px (pill) |
+
+## Spacing
+
+| Value | Scale |
+|-------|-------|
+| `HCraftSpacing.compact` | 0.75x |
+| `HCraftSpacing.comfortable` | 1.0x (default) |
+| `HCraftSpacing.spacious` | 1.5x |
+
+Spacing provides named getters: `xs` (4), `sm` (8), `md` (12), `lg` (16), `xl` (24), `xxl` (32) — all multiplied by the scale.
+
+## Built-in Themes
+
+Use named constructors for preset themes:
+
+```dart
+HCraftTheme.dark(child: MyApp())
+HCraftTheme.ocean(child: MyApp())
+HCraftTheme.slate(child: MyApp())
+HCraftTheme.rose(child: MyApp())
+```
+
+| Theme | Description |
+|-------|-------------|
+| Default | Clean, minimal — blue accent |
+| Dark | Dark background variant |
+| Ocean | Deep blue tones — fintech, productivity |
+| Slate | Neutral gray — professional, enterprise |
+| Rose | Warm pink tones — lifestyle, consumer apps |
+
+## Accessing the Theme
+
+From any widget in the tree:
+
+```dart
+final theme = HCraftTheme.of(context);
+final colors = theme.colorScheme;
+final radius = theme.borderRadius;
+```

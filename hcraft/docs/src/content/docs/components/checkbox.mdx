@@ -1,0 +1,89 @@
+---
+title: HCraftCheckbox
+description: A tri-state checkbox component with label and description support.
+---
+
+## Overview
+
+`HCraftCheckbox` is a form control that supports three states: unchecked, checked, and indeterminate. It includes optional label and description text and can be disabled.
+
+## Preview
+
+<iframe src="https://hcraft-preview.vercel.app/#/checkbox" width="100%" height="400" style="border: 1px solid #e5e7eb; border-radius: 8px; background: #fff;"></iframe>
+
+## Usage
+
+```dart
+import 'package:hcraft/hcraft.dart';
+
+HCraftCheckbox(
+  value: HCraftCheckboxState.unchecked,
+  label: 'Accept terms and conditions',
+  onChanged: (state) {
+    print('Checkbox state: $state');
+  },
+)
+```
+
+## Variants
+
+### Unchecked
+
+```dart
+HCraftCheckbox(
+  value: HCraftCheckboxState.unchecked,
+  label: 'Unchecked',
+  onChanged: (state) {},
+)
+```
+
+### Checked
+
+```dart
+HCraftCheckbox(
+  value: HCraftCheckboxState.checked,
+  label: 'Checked',
+  onChanged: (state) {},
+)
+```
+
+### Indeterminate
+
+```dart
+HCraftCheckbox(
+  value: HCraftCheckboxState.indeterminate,
+  label: 'Select all',
+  onChanged: (state) {},
+)
+```
+
+### With Description
+
+```dart
+HCraftCheckbox(
+  value: HCraftCheckboxState.unchecked,
+  label: 'Marketing emails',
+  description: 'Receive emails about new products and features.',
+  onChanged: (state) {},
+)
+```
+
+### Disabled
+
+```dart
+HCraftCheckbox(
+  value: HCraftCheckboxState.checked,
+  label: 'Required option',
+  disabled: true,
+)
+```
+
+## Props
+
+| Name | Type | Default | Description |
+|------|------|---------|-------------|
+| `value` | `HCraftCheckboxState` | **required** | Current state: `unchecked`, `checked`, `indeterminate`. |
+| `onChanged` | `ValueChanged<HCraftCheckboxState>?` | `null` | Called when the checkbox state changes. When `null`, the checkbox is read-only. |
+| `label` | `String?` | `null` | Text label displayed next to the checkbox. |
+| `description` | `String?` | `null` | Secondary description text shown below the label. |
+| `disabled` | `bool` | `false` | When `true`, the checkbox is visually dimmed and non-interactive. |

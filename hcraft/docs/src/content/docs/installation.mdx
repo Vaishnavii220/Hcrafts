@@ -1,0 +1,45 @@
+---
+title: Installation
+description: How to install HCraft in your Flutter project.
+---
+
+## Add the dependency
+
+```yaml
+dependencies:
+  hcraft: ^1.0.0
+```
+
+Or via terminal:
+
+```bash
+flutter pub add hcraft
+```
+
+## Wrap your app
+
+Wrap your root widget with `HCraftTheme` to provide the theme to all HCraft components:
+
+```dart
+import 'package:hcraft/hcraft.dart';
+
+void main() {
+  runApp(
+    HCraftTheme(
+      child: MyApp(),
+    ),
+  );
+}
+```
+
+## Use a component
+
+```dart
+HCraftButton(
+  label: 'Get Started',
+  variant: HCraftButtonVariant.primary,
+  onPressed: () {},
+)
+```
+
+That's it — all HCraft widgets automatically pick up the theme from the nearest `HCraftTheme` ancestor.

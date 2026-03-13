@@ -1,0 +1,111 @@
+---
+title: HCraftAvatar
+description: A circular user representation component with image, initials, status indicator, and group display support.
+---
+
+## Overview
+
+`HCraftAvatar` displays a user's profile image or initials in a circular frame. It supports online/offline status indicators and four sizes. `HCraftAvatarGroup` renders a stacked row of avatars with an overflow count.
+
+## Preview
+
+<iframe src="https://hcraft-preview.vercel.app/#/avatar" width="100%" height="400" style="border: 1px solid #e5e7eb; border-radius: 8px; background: #fff;"></iframe>
+
+## Usage
+
+```dart
+import 'package:hcraft/hcraft.dart';
+
+HCraftAvatar(
+  image: NetworkImage('https://example.com/photo.jpg'),
+  size: HCraftAvatarSize.md,
+)
+```
+
+## Variants
+
+### With Image
+
+```dart
+HCraftAvatar(
+  image: NetworkImage('https://example.com/photo.jpg'),
+  size: HCraftAvatarSize.lg,
+)
+```
+
+### With Initials
+
+```dart
+HCraftAvatar(
+  initials: 'JD',
+  size: HCraftAvatarSize.md,
+  backgroundColor: Colors.blue,
+)
+```
+
+### With Status Indicator
+
+```dart
+HCraftAvatar(
+  initials: 'AB',
+  size: HCraftAvatarSize.md,
+  status: HCraftAvatarStatus.online,
+)
+```
+
+```dart
+HCraftAvatar(
+  initials: 'CD',
+  size: HCraftAvatarSize.md,
+  status: HCraftAvatarStatus.away,
+)
+```
+
+### Sizes
+
+```dart
+Row(
+  children: [
+    HCraftAvatar(initials: 'SM', size: HCraftAvatarSize.sm),
+    HCraftAvatar(initials: 'MD', size: HCraftAvatarSize.md),
+    HCraftAvatar(initials: 'LG', size: HCraftAvatarSize.lg),
+    HCraftAvatar(initials: 'XL', size: HCraftAvatarSize.xl),
+  ],
+)
+```
+
+### Avatar Group
+
+```dart
+HCraftAvatarGroup(
+  avatars: [
+    HCraftAvatar(initials: 'A'),
+    HCraftAvatar(initials: 'B'),
+    HCraftAvatar(initials: 'C'),
+    HCraftAvatar(initials: 'D'),
+    HCraftAvatar(initials: 'E'),
+  ],
+  maxVisible: 3,
+  size: HCraftAvatarSize.md,
+)
+```
+
+## Props
+
+### HCraftAvatar
+
+| Name | Type | Default | Description |
+|------|------|---------|-------------|
+| `image` | `ImageProvider?` | `null` | The image to display. Takes priority over `initials`. |
+| `initials` | `String?` | `null` | One or two characters shown when no image is provided. |
+| `size` | `HCraftAvatarSize` | `md` | Size of the avatar: `sm`, `md`, `lg`, `xl`. |
+| `status` | `HCraftAvatarStatus?` | `null` | Status indicator dot: `online`, `offline`, `away`, `busy`. |
+| `backgroundColor` | `Color?` | `null` | Background color when displaying initials. |
+
+### HCraftAvatarGroup
+
+| Name | Type | Default | Description |
+|------|------|---------|-------------|
+| `avatars` | `List<HCraftAvatar>` | **required** | List of avatar widgets to display. |
+| `maxVisible` | `int` | `3` | Maximum number of avatars to show before displaying a "+N" overflow. |
+| `size` | `HCraftAvatarSize` | `md` | Uniform size applied to all avatars in the group. |

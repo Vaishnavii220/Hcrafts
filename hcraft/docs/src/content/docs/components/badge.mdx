@@ -1,0 +1,100 @@
+---
+title: HCraftBadge
+description: A small label component for status indicators, counts, and categorical tags with multiple variants and sizes.
+---
+
+## Overview
+
+`HCraftBadge` is a compact label used to highlight status, categories, or counts. It supports semantic color variants, three sizes, optional icons, and a dot indicator mode.
+
+## Preview
+
+<iframe src="https://hcraft-preview.vercel.app/#/badge" width="100%" height="400" style="border: 1px solid #e5e7eb; border-radius: 8px; background: #fff;"></iframe>
+
+## Usage
+
+```dart
+import 'package:hcraft/hcraft.dart';
+
+HCraftBadge(
+  label: 'New',
+  variant: HCraftBadgeVariant.success,
+)
+```
+
+## Variants
+
+### Default
+
+```dart
+HCraftBadge(
+  label: 'Default',
+  variant: HCraftBadgeVariant.defaultBadge,
+)
+```
+
+### Success
+
+```dart
+HCraftBadge(
+  label: 'Active',
+  variant: HCraftBadgeVariant.success,
+)
+```
+
+### Warning
+
+```dart
+HCraftBadge(
+  label: 'Pending',
+  variant: HCraftBadgeVariant.warning,
+)
+```
+
+### Danger
+
+```dart
+HCraftBadge(
+  label: 'Failed',
+  variant: HCraftBadgeVariant.danger,
+)
+```
+
+### Outline
+
+```dart
+HCraftBadge(
+  label: 'v1.2.0',
+  variant: HCraftBadgeVariant.outline,
+)
+```
+
+### With Icon
+
+```dart
+HCraftBadge(
+  label: 'Verified',
+  variant: HCraftBadgeVariant.success,
+  icon: Icon(Icons.check, size: 12),
+)
+```
+
+### Dot Indicator
+
+```dart
+HCraftBadge(
+  label: 'Online',
+  variant: HCraftBadgeVariant.success,
+  dot: true,
+)
+```
+
+## Props
+
+| Name | Type | Default | Description |
+|------|------|---------|-------------|
+| `label` | `String` | **required** | The text content of the badge. |
+| `variant` | `HCraftBadgeVariant` | `defaultBadge` | Visual style: `defaultBadge`, `success`, `warning`, `danger`, `outline`. |
+| `size` | `HCraftBadgeSize` | `md` | Size of the badge: `sm`, `md`, `lg`. |
+| `icon` | `Widget?` | `null` | An optional icon widget displayed before the label. |
+| `dot` | `bool` | `false` | When `true`, displays a small colored dot before the label. |

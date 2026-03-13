@@ -1,0 +1,112 @@
+---
+title: HCraftProgress
+description: A progress indicator component supporting linear bars and circular spinners with determinate and indeterminate modes.
+---
+
+## Overview
+
+`HCraftProgress` displays task completion status using either a linear bar or a circular spinner. Set `value` to a number between 0.0 and 1.0 for determinate progress, or leave it `null` for an indeterminate animation.
+
+## Preview
+
+<iframe src="https://hcraft-preview.vercel.app/#/progress" width="100%" height="400" style="border: 1px solid #e5e7eb; border-radius: 8px; background: #fff;"></iframe>
+
+## Usage
+
+```dart
+import 'package:hcraft/hcraft.dart';
+
+HCraftProgress(
+  value: 0.65,
+  type: HCraftProgressType.linear,
+  label: 'Uploading...',
+  showPercentage: true,
+)
+```
+
+## Variants
+
+### Linear Determinate
+
+```dart
+HCraftProgress(
+  value: 0.75,
+  type: HCraftProgressType.linear,
+  size: HCraftProgressSize.md,
+)
+```
+
+### Linear Indeterminate
+
+```dart
+HCraftProgress(
+  value: null,
+  type: HCraftProgressType.linear,
+)
+```
+
+### Circular Determinate
+
+```dart
+HCraftProgress(
+  value: 0.5,
+  type: HCraftProgressType.circular,
+  size: HCraftProgressSize.lg,
+  showPercentage: true,
+)
+```
+
+### Circular Indeterminate
+
+```dart
+HCraftProgress(
+  value: null,
+  type: HCraftProgressType.circular,
+)
+```
+
+### With Label and Percentage
+
+```dart
+HCraftProgress(
+  value: 0.42,
+  type: HCraftProgressType.linear,
+  label: 'Downloading assets...',
+  showPercentage: true,
+)
+```
+
+### Custom Colors
+
+```dart
+HCraftProgress(
+  value: 0.8,
+  type: HCraftProgressType.linear,
+  color: Colors.green,
+  trackColor: Colors.green.withOpacity(0.2),
+)
+```
+
+### Sizes
+
+```dart
+Column(
+  children: [
+    HCraftProgress(value: 0.5, size: HCraftProgressSize.sm),
+    HCraftProgress(value: 0.5, size: HCraftProgressSize.md),
+    HCraftProgress(value: 0.5, size: HCraftProgressSize.lg),
+  ],
+)
+```
+
+## Props
+
+| Name | Type | Default | Description |
+|------|------|---------|-------------|
+| `value` | `double?` | `null` | Progress value between 0.0 and 1.0. When `null`, displays an indeterminate animation. |
+| `type` | `HCraftProgressType` | `linear` | Display type: `linear` (horizontal bar) or `circular` (spinner). |
+| `size` | `HCraftProgressSize` | `md` | Size of the progress indicator: `sm`, `md`, `lg`. |
+| `color` | `Color?` | `null` | Custom color for the progress fill. Uses the theme primary color by default. |
+| `trackColor` | `Color?` | `null` | Custom color for the background track. |
+| `label` | `String?` | `null` | Text displayed above or beside the progress indicator. |
+| `showPercentage` | `bool` | `false` | When `true`, displays the current percentage value as text. |

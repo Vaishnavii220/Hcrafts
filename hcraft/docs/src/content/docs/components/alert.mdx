@@ -1,0 +1,96 @@
+---
+title: HCraftAlert
+description: A contextual feedback component for displaying informational, success, warning, and error messages.
+---
+
+## Overview
+
+`HCraftAlert` displays prominent messages to communicate status or feedback to the user. Each variant carries a semantic color and icon. Alerts can include an optional title, action widget, and dismiss button.
+
+## Preview
+
+<iframe src="https://hcraft-preview.vercel.app/#/alert" width="100%" height="400" style="border: 1px solid #e5e7eb; border-radius: 8px; background: #fff;"></iframe>
+
+## Usage
+
+```dart
+import 'package:hcraft/hcraft.dart';
+
+HCraftAlert(
+  title: 'Heads up!',
+  description: 'You can add components to your app using the CLI.',
+  variant: HCraftAlertVariant.info,
+)
+```
+
+## Variants
+
+### Info
+
+```dart
+HCraftAlert(
+  title: 'Information',
+  description: 'Your account has been updated successfully.',
+  variant: HCraftAlertVariant.info,
+)
+```
+
+### Success
+
+```dart
+HCraftAlert(
+  title: 'Success',
+  description: 'Your changes have been saved.',
+  variant: HCraftAlertVariant.success,
+)
+```
+
+### Warning
+
+```dart
+HCraftAlert(
+  title: 'Warning',
+  description: 'Your session will expire in 5 minutes.',
+  variant: HCraftAlertVariant.warning,
+)
+```
+
+### Error
+
+```dart
+HCraftAlert(
+  title: 'Error',
+  description: 'Something went wrong. Please try again.',
+  variant: HCraftAlertVariant.error,
+)
+```
+
+### Dismissible with Action
+
+```dart
+HCraftAlert(
+  title: 'Update available',
+  description: 'A new version is available.',
+  variant: HCraftAlertVariant.info,
+  dismissible: true,
+  onDismiss: () {
+    print('Alert dismissed');
+  },
+  action: HCraftButton(
+    label: 'Update now',
+    size: HCraftButtonSize.sm,
+    onPressed: () {},
+  ),
+)
+```
+
+## Props
+
+| Name | Type | Default | Description |
+|------|------|---------|-------------|
+| `title` | `String?` | `null` | Optional bold heading displayed above the description. |
+| `description` | `String` | **required** | The main message content of the alert. |
+| `variant` | `HCraftAlertVariant` | `info` | Semantic style: `info`, `success`, `warning`, `error`. |
+| `action` | `Widget?` | `null` | An optional action widget (e.g., a button) displayed in the alert. |
+| `dismissible` | `bool` | `false` | When `true`, shows a close button to dismiss the alert. |
+| `onDismiss` | `VoidCallback?` | `null` | Callback triggered when the alert is dismissed. |

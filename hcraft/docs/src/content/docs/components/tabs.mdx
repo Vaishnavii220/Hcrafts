@@ -1,0 +1,124 @@
+---
+title: HCraftTabs
+description: A tabbed navigation component for switching between content panels with underline, pill, and default styles.
+---
+
+## Overview
+
+`HCraftTabs` organizes content into switchable panels. Define tabs using `HCraftTab` items and provide corresponding child widgets. Three visual variants control how the active tab is indicated.
+
+## Preview
+
+<iframe src="https://hcraft-preview.vercel.app/#/tabs" width="100%" height="400" style="border: 1px solid #e5e7eb; border-radius: 8px; background: #fff;"></iframe>
+
+## Usage
+
+```dart
+import 'package:hcraft/hcraft.dart';
+
+HCraftTabs(
+  tabs: [
+    HCraftTab(label: 'Account'),
+    HCraftTab(label: 'Security'),
+    HCraftTab(label: 'Notifications'),
+  ],
+  children: [
+    AccountSettings(),
+    SecuritySettings(),
+    NotificationSettings(),
+  ],
+)
+```
+
+## Variants
+
+### Default
+
+```dart
+HCraftTabs(
+  variant: HCraftTabsVariant.defaultTab,
+  tabs: [
+    HCraftTab(label: 'Overview'),
+    HCraftTab(label: 'Analytics'),
+    HCraftTab(label: 'Reports'),
+  ],
+  children: [
+    Text('Overview content'),
+    Text('Analytics content'),
+    Text('Reports content'),
+  ],
+)
+```
+
+### Underline
+
+```dart
+HCraftTabs(
+  variant: HCraftTabsVariant.underline,
+  tabs: [
+    HCraftTab(label: 'Overview'),
+    HCraftTab(label: 'Analytics'),
+    HCraftTab(label: 'Reports'),
+  ],
+  children: [
+    Text('Overview content'),
+    Text('Analytics content'),
+    Text('Reports content'),
+  ],
+)
+```
+
+### Pill
+
+```dart
+HCraftTabs(
+  variant: HCraftTabsVariant.pill,
+  tabs: [
+    HCraftTab(label: 'All'),
+    HCraftTab(label: 'Active'),
+    HCraftTab(label: 'Archived'),
+  ],
+  children: [
+    Text('All items'),
+    Text('Active items'),
+    Text('Archived items'),
+  ],
+)
+```
+
+### Controlled
+
+```dart
+HCraftTabs(
+  selectedIndex: _currentIndex,
+  onChanged: (index) {
+    setState(() => _currentIndex = index);
+  },
+  tabs: [
+    HCraftTab(label: 'Tab 1'),
+    HCraftTab(label: 'Tab 2'),
+  ],
+  children: [
+    Text('Content 1'),
+    Text('Content 2'),
+  ],
+)
+```
+
+## Props
+
+### HCraftTabs
+
+| Name | Type | Default | Description |
+|------|------|---------|-------------|
+| `tabs` | `List<HCraftTab>` | **required** | List of tab definitions. |
+| `children` | `List<Widget>` | **required** | Content widgets corresponding to each tab. |
+| `selectedIndex` | `int` | `0` | Index of the currently active tab. |
+| `onChanged` | `ValueChanged<int>?` | `null` | Called when the active tab changes. |
+| `variant` | `HCraftTabsVariant` | `defaultTab` | Visual style: `defaultTab`, `underline`, `pill`. |
+
+### HCraftTab
+
+| Name | Type | Default | Description |
+|------|------|---------|-------------|
+| `label` | `String` | **required** | Text displayed on the tab. |

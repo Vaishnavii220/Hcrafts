@@ -1,0 +1,114 @@
+---
+title: HCraftButton
+description: A versatile button component with multiple variants, sizes, and states including loading and disabled.
+---
+
+## Overview
+
+`HCraftButton` is the primary interactive element for triggering actions. It supports five visual variants, three sizes, loading states, optional icons, and custom widths.
+
+## Preview
+
+<iframe src="https://hcraft-preview.vercel.app/#/button" width="100%" height="400" style="border: 1px solid #e5e7eb; border-radius: 8px; background: #fff;"></iframe>
+
+## Usage
+
+```dart
+import 'package:hcraft/hcraft.dart';
+
+HCraftButton(
+  label: 'Click me',
+  variant: HCraftButtonVariant.primary,
+  size: HCraftButtonSize.md,
+  onPressed: () {
+    print('Button pressed');
+  },
+)
+```
+
+## Variants
+
+### Primary
+
+```dart
+HCraftButton(
+  label: 'Primary',
+  variant: HCraftButtonVariant.primary,
+  onPressed: () {},
+)
+```
+
+### Secondary
+
+```dart
+HCraftButton(
+  label: 'Secondary',
+  variant: HCraftButtonVariant.secondary,
+  onPressed: () {},
+)
+```
+
+### Outline
+
+```dart
+HCraftButton(
+  label: 'Outline',
+  variant: HCraftButtonVariant.outline,
+  onPressed: () {},
+)
+```
+
+### Ghost
+
+```dart
+HCraftButton(
+  label: 'Ghost',
+  variant: HCraftButtonVariant.ghost,
+  onPressed: () {},
+)
+```
+
+### Destructive
+
+```dart
+HCraftButton(
+  label: 'Delete',
+  variant: HCraftButtonVariant.destructive,
+  onPressed: () {},
+)
+```
+
+### With Icon
+
+```dart
+HCraftButton(
+  label: 'Save',
+  variant: HCraftButtonVariant.primary,
+  icon: Icon(Icons.save),
+  onPressed: () {},
+)
+```
+
+### Loading State
+
+```dart
+HCraftButton(
+  label: 'Submitting...',
+  variant: HCraftButtonVariant.primary,
+  loading: true,
+  onPressed: () {},
+)
+```
+
+## Props
+
+| Name | Type | Default | Description |
+|------|------|---------|-------------|
+| `label` | `String` | **required** | The text displayed on the button. |
+| `variant` | `HCraftButtonVariant` | `primary` | Visual style of the button: `primary`, `secondary`, `outline`, `ghost`, `destructive`. |
+| `size` | `HCraftButtonSize` | `md` | Size of the button: `sm`, `md`, `lg`. |
+| `onPressed` | `VoidCallback?` | `null` | Callback triggered when the button is pressed. When `null`, the button is non-interactive. |
+| `loading` | `bool` | `false` | When `true`, displays a loading spinner and disables interaction. |
+| `disabled` | `bool` | `false` | When `true`, the button is visually dimmed and non-interactive. |
+| `icon` | `Widget?` | `null` | An optional icon widget displayed before the label. |
+| `width` | `double?` | `null` | Optional fixed width. When `null`, the button sizes to fit its content. |

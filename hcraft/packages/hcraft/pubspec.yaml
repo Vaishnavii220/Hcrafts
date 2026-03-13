@@ -1,0 +1,20 @@
+name: hcraft
+description: "A collection of beautifully designed, reusable Flutter widgets you can drop into any app."
+version: 1.0.0
+homepage: https://hcraft.vercel.app
+repository: https://github.com/humancloud/hcraft
+
+environment:
+  sdk: ^3.10.0
+  flutter: ">=1.17.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:

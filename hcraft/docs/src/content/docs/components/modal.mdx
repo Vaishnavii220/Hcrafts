@@ -1,0 +1,109 @@
+---
+title: HCraftModal
+description: A dialog overlay component for confirmations, forms, and fullscreen content with customizable header, body, and footer.
+---
+
+## Overview
+
+`HCraftModal` displays content in a centered overlay dialog. It supports a title bar, body content, footer actions, and three layout variants. Use the static `HCraftModal.show()` method to present a modal programmatically.
+
+## Preview
+
+<iframe src="https://hcraft-preview.vercel.app/#/modal" width="100%" height="400" style="border: 1px solid #e5e7eb; border-radius: 8px; background: #fff;"></iframe>
+
+## Usage
+
+```dart
+import 'package:hcraft/hcraft.dart';
+
+HCraftModal.show(
+  context: context,
+  title: 'Edit Profile',
+  child: Column(
+    children: [
+      HCraftInput(label: 'Name', placeholder: 'Enter your name'),
+      SizedBox(height: 16),
+      HCraftInput(label: 'Email', placeholder: 'you@example.com'),
+    ],
+  ),
+  footer: Row(
+    mainAxisAlignment: MainAxisAlignment.end,
+    children: [
+      HCraftButton(
+        label: 'Cancel',
+        variant: HCraftButtonVariant.outline,
+        onPressed: () => Navigator.pop(context),
+      ),
+      SizedBox(width: 8),
+      HCraftButton(
+        label: 'Save',
+        onPressed: () {},
+      ),
+    ],
+  ),
+);
+```
+
+## Variants
+
+### Default
+
+```dart
+HCraftModal.show(
+  context: context,
+  variant: HCraftModalVariant.defaultModal,
+  title: 'Default Modal',
+  child: Text('This is a standard modal dialog.'),
+);
+```
+
+### Confirmation
+
+```dart
+HCraftModal.show(
+  context: context,
+  variant: HCraftModalVariant.confirmation,
+  title: 'Delete Item',
+  child: Text('Are you sure you want to delete this item? This action cannot be undone.'),
+  footer: Row(
+    mainAxisAlignment: MainAxisAlignment.end,
+    children: [
+      HCraftButton(
+        label: 'Cancel',
+        variant: HCraftButtonVariant.outline,
+        onPressed: () => Navigator.pop(context),
+      ),
+      SizedBox(width: 8),
+      HCraftButton(
+        label: 'Delete',
+        variant: HCraftButtonVariant.destructive,
+        onPressed: () {},
+      ),
+    ],
+  ),
+);
+```
+
+### Fullscreen
+
+```dart
+HCraftModal.show(
+  context: context,
+  variant: HCraftModalVariant.fullscreen,
+  title: 'Image Viewer',
+  child: Image.network('https://example.com/image.jpg'),
+  onClose: () => Navigator.pop(context),
+);
+```
+
+## Props
+
+| Name | Type | Default | Description |
+|------|------|---------|-------------|
+| `title` | `String?` | `null` | Title text displayed in the modal header. |
+| `child` | `Widget?` | `null` | The main body content of the modal. |
+| `footer` | `Widget?` | `null` | Widget displayed at the bottom of the modal, typically action buttons. |
+| `variant` | `HCraftModalVariant` | `defaultModal` | Layout variant: `defaultModal`, `confirmation`, `fullscreen`. |
+| `onClose` | `VoidCallback?` | `null` | Callback triggered when the modal close button is pressed. |
+| `barrierDismissible` | `bool` | `true` | When `true`, tapping outside the modal dismisses it. |
+| `maxWidth` | `double?` | `null` | Maximum width of the modal dialog. |

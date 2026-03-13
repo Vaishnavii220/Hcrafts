@@ -1,0 +1,131 @@
+---
+title: HCraftSkeleton
+description: A placeholder loading component with preset shapes for text, cards, avatars, and lists.
+---
+
+## Overview
+
+`HCraftSkeleton` displays animated placeholder shapes while content is loading. It provides named constructors for common patterns -- text blocks, cards, avatars, and lists -- as well as a base constructor for fully custom dimensions.
+
+## Preview
+
+<iframe src="https://hcraft-preview.vercel.app/#/skeleton" width="100%" height="400" style="border: 1px solid #e5e7eb; border-radius: 8px; background: #fff;"></iframe>
+
+## Usage
+
+```dart
+import 'package:hcraft/hcraft.dart';
+
+HCraftSkeleton(
+  width: 200,
+  height: 20,
+  borderRadius: BorderRadius.circular(4),
+)
+```
+
+## Variants
+
+### Text
+
+Renders one or more lines simulating text content.
+
+```dart
+HCraftSkeleton.text(
+  lines: 3,
+  animate: true,
+)
+```
+
+### Card
+
+Renders a rectangular card-shaped placeholder.
+
+```dart
+HCraftSkeleton.card(
+  width: 300,
+  height: 200,
+  borderRadius: BorderRadius.circular(12),
+)
+```
+
+### Avatar
+
+Renders a circular placeholder for a user avatar.
+
+```dart
+HCraftSkeleton.avatar(
+  width: 48,
+  height: 48,
+)
+```
+
+### List
+
+Renders a series of rows simulating a list layout.
+
+```dart
+HCraftSkeleton.list(
+  lines: 5,
+  animate: true,
+)
+```
+
+### Custom
+
+```dart
+HCraftSkeleton(
+  variant: HCraftSkeletonVariant.text,
+  width: 150,
+  height: 16,
+  borderRadius: BorderRadius.circular(8),
+  animate: true,
+)
+```
+
+### Combined Loading State
+
+```dart
+Column(
+  crossAxisAlignment: CrossAxisAlignment.start,
+  children: [
+    Row(
+      children: [
+        HCraftSkeleton.avatar(width: 40, height: 40),
+        SizedBox(width: 12),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            HCraftSkeleton(width: 120, height: 14),
+            SizedBox(height: 6),
+            HCraftSkeleton(width: 80, height: 12),
+          ],
+        ),
+      ],
+    ),
+    SizedBox(height: 16),
+    HCraftSkeleton.text(lines: 3),
+  ],
+)
+```
+
+## Props
+
+### Base Constructor
+
+| Name | Type | Default | Description |
+|------|------|---------|-------------|
+| `variant` | `HCraftSkeletonVariant` | `text` | Shape preset: `text`, `card`, `avatar`, `list`. |
+| `width` | `double?` | `null` | Width of the skeleton. When `null`, fills available space. |
+| `height` | `double?` | `null` | Height of the skeleton. |
+| `borderRadius` | `BorderRadius?` | `null` | Corner radius of the skeleton shape. |
+| `lines` | `int` | `1` | Number of placeholder lines (used by `text` and `list` variants). |
+| `animate` | `bool` | `true` | When `true`, applies a shimmer animation. |
+
+### Named Constructors
+
+| Constructor | Description |
+|-------------|-------------|
+| `HCraftSkeleton.text({int lines, bool animate})` | Multi-line text placeholder with varying line widths. |
+| `HCraftSkeleton.card({double? width, double? height, BorderRadius? borderRadius})` | Rectangular card-shaped placeholder. |
+| `HCraftSkeleton.avatar({double? width, double? height})` | Circular avatar placeholder. |
+| `HCraftSkeleton.list({int lines, bool animate})` | Row-based list placeholder with avatar and text per row. |

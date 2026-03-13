@@ -1,0 +1,126 @@
+---
+title: HCraftToast
+description: A transient notification component for displaying brief messages with semantic variants and optional actions.
+---
+
+## Overview
+
+`HCraftToast` shows temporary feedback messages that appear at the edge of the screen and auto-dismiss. Wrap your app with `HCraftToastOverlay` and use the static `HCraftToast.show()` method to display toasts. The overlay is identified by `HCraftToast.overlayKey`.
+
+## Preview
+
+<iframe src="https://hcraft-preview.vercel.app/#/toast" width="100%" height="400" style="border: 1px solid #e5e7eb; border-radius: 8px; background: #fff;"></iframe>
+
+## Setup
+
+Wrap your app's root widget with `HCraftToastOverlay`:
+
+```dart
+import 'package:hcraft/hcraft.dart';
+
+MaterialApp(
+  builder: (context, child) {
+    return HCraftToastOverlay(
+      key: HCraftToast.overlayKey,
+      child: child!,
+    );
+  },
+  home: MyHomePage(),
+)
+```
+
+## Usage
+
+```dart
+HCraftToast.show(
+  message: 'Changes saved successfully.',
+  variant: HCraftToastVariant.success,
+);
+```
+
+## Variants
+
+### Success
+
+```dart
+HCraftToast.show(
+  message: 'Profile updated',
+  description: 'Your changes have been saved.',
+  variant: HCraftToastVariant.success,
+);
+```
+
+### Error
+
+```dart
+HCraftToast.show(
+  message: 'Something went wrong',
+  description: 'Please try again later.',
+  variant: HCraftToastVariant.error,
+);
+```
+
+### Info
+
+```dart
+HCraftToast.show(
+  message: 'New version available',
+  variant: HCraftToastVariant.info,
+);
+```
+
+### Warning
+
+```dart
+HCraftToast.show(
+  message: 'Low storage',
+  description: 'You are running out of disk space.',
+  variant: HCraftToastVariant.warning,
+);
+```
+
+### With Action
+
+```dart
+HCraftToast.show(
+  message: 'Item deleted',
+  variant: HCraftToastVariant.info,
+  action: HCraftButton(
+    label: 'Undo',
+    variant: HCraftButtonVariant.outline,
+    size: HCraftButtonSize.sm,
+    onPressed: () {
+      // Undo the deletion
+    },
+  ),
+);
+```
+
+### Custom Duration
+
+```dart
+HCraftToast.show(
+  message: 'Uploading file...',
+  variant: HCraftToastVariant.info,
+  duration: Duration(seconds: 10),
+);
+```
+
+## Props
+
+### HCraftToast.show()
+
+| Name | Type | Default | Description |
+|------|------|---------|-------------|
+| `message` | `String` | **required** | The primary text of the toast notification. |
+| `description` | `String?` | `null` | Optional secondary text displayed below the message. |
+| `variant` | `HCraftToastVariant` | `info` | Semantic style: `success`, `error`, `info`, `warning`. |
+| `duration` | `Duration` | `Duration(seconds: 4)` | How long the toast remains visible before auto-dismissing. |
+| `action` | `Widget?` | `null` | An optional action widget (e.g., an undo button) displayed in the toast. |
+
+### HCraftToastOverlay
+
+| Name | Type | Default | Description |
+|------|------|---------|-------------|
+| `key` | `GlobalKey` | **required** | Must be set to `HCraftToast.overlayKey` for the static method to locate the overlay. |
+| `child` | `Widget` | **required** | The child widget tree (typically the app's main content). |
