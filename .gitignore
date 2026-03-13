@@ -1,7 +1,7 @@
 # Flutter
 .dart_tool/
 .packages
-build/
+# build/ — kept for Vercel deployment of example app
 *.iml
 .idea/
 .metadata
