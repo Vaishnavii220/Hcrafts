@@ -45,7 +45,7 @@ class ModalPreview extends StatelessWidget {
         const PreviewSection('CONFIRMATION'),
         HCraftButton(
           label: 'Delete Item',
-          variant: HCraftButtonVariant.destructive,
+          variant: HCraftButtonVariant.primary500,
           onPressed: () {
             HCraftModal.show(
               context,
@@ -68,7 +68,7 @@ class ModalPreview extends StatelessWidget {
                   const SizedBox(width: 8),
                   HCraftButton(
                     label: 'Delete',
-                    variant: HCraftButtonVariant.destructive,
+                    variant: HCraftButtonVariant.primary500,
                     size: HCraftButtonSize.sm,
                     onPressed: () => Navigator.of(context).pop(),
                   ),

@@ -1,399 +1,214 @@
 import 'package:flutter/widgets.dart';
 
-import '../../theme/hcraft_theme.dart';
-import '../../theme/hcraft_color_scheme.dart';
-import '../../utils/animated_builder.dart';
-
-/// Button variant styles.
+/// Button variant styles directly derived from perfectly matching the Figma specs.
 enum HCraftButtonVariant {
-  primary,
-  secondary,
+  primary600,
+  primary700,
+  primary500,
   outline,
   ghost,
-  destructive,
 }
 
-/// Button size presets.
+/// Button size presets from Figma.
 enum HCraftButtonSize {
   sm,
   md,
   lg,
 }
 
-/// A sleek, modern button with variant support and smooth press animation.
-class HCraftButton extends StatefulWidget {
-  final String label;
+/// A standard shape-decorated button perfectly matching the Figma design spec.
+class HCraftButton extends StatelessWidget {
+  /// The text displayed on the button. If null, the button is treated as an icon-only button.
+  final String? label;
+  
   final HCraftButtonVariant variant;
   final HCraftButtonSize size;
+  
+  /// Called when the button is pressed. If null, the button is rendered in the disabled state.
   final VoidCallback? onPressed;
-  final bool loading;
+  
+  /// Forces the disabled visual state.
   final bool disabled;
+  
+  /// The leading icon, placed before the text. (Matches the left "X" icon in Figma)
+  final Widget? prefixIcon;
+  
+  /// The trailing icon, placed after the text. (Matches the right "X" icon in Figma)
+  final Widget? suffixIcon;
+  
+  /// The single icon for an icon-only button. Must be provided if [label] is null.
   final Widget? icon;
-  final double? width;
 
   const HCraftButton({
     super.key,
-    required this.label,
-    this.variant = HCraftButtonVariant.primary,
+    this.label,
+    this.variant = HCraftButtonVariant.primary600,
     this.size = HCraftButtonSize.md,
     this.onPressed,
-    this.loading = false,
     this.disabled = false,
+    this.prefixIcon,
+    this.suffixIcon,
     this.icon,
-    this.width,
-  });
+  }) : assert(label != null || icon != null, 'Either label or icon must be provided.');
 
-  @override
-  State<HCraftButton> createState() => _HCraftButtonState();
-}
+  bool get _isDisabled => disabled || onPressed == null;
 
-class _HCraftButtonState extends State<HCraftButton>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _scaleAnimation;
-  bool _hovering = false;
-  bool _pressing = false;
-
-  bool get _enabled => !widget.disabled && !widget.loading;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 100),
-    );
-    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.97).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _handleTapDown(TapDownDetails _) {
-    if (!_enabled) return;
-    setState(() => _pressing = true);
-    _controller.forward();
-  }
-
-  void _handleTapUp(TapUpDetails _) {
-    if (!_enabled) return;
-    setState(() => _pressing = false);
-    _controller.reverse();
-  }
-
-  void _handleTapCancel() {
-    if (!_enabled) return;
-    setState(() => _pressing = false);
-    _controller.reverse();
-  }
-
-  EdgeInsets _padding() {
-    switch (widget.size) {
-      case HCraftButtonSize.sm:
-        return const EdgeInsets.symmetric(horizontal: 14, vertical: 8);
-      case HCraftButtonSize.md:
-        return const EdgeInsets.symmetric(horizontal: 20, vertical: 12);
-      case HCraftButtonSize.lg:
-        return const EdgeInsets.symmetric(horizontal: 28, vertical: 16);
+  double get _fontSize {
+    switch (size) {
+      case HCraftButtonSize.sm: return 12;
+      case HCraftButtonSize.md: return 14;
+      case HCraftButtonSize.lg: return 16;
     }
   }
 
-  double _fontSize() {
-    switch (widget.size) {
-      case HCraftButtonSize.sm:
-        return 13;
-      case HCraftButtonSize.md:
-        return 14;
-      case HCraftButtonSize.lg:
-        return 16;
+  double get _lineHeight {
+    switch (size) {
+      case HCraftButtonSize.sm: return 1.33;
+      case HCraftButtonSize.md: return 1.43;
+      case HCraftButtonSize.lg: return 1.50;
     }
   }
 
-  double _iconSize() {
-    switch (widget.size) {
-      case HCraftButtonSize.sm:
-        return 14;
-      case HCraftButtonSize.md:
-        return 16;
-      case HCraftButtonSize.lg:
-        return 18;
+  // Figma assigns 16x16 to all icons inside labeled buttons regardless of button size.
+  double get _iconSizeTextButton => 16;
+
+  // Figma assigns distinct sizes for the single icon inside icon-only buttons.
+  double get _iconSizeIconOnly {
+    switch (size) {
+      case HCraftButtonSize.sm: return 12;
+      case HCraftButtonSize.md: return 14;
+      case HCraftButtonSize.lg: return 16;
     }
   }
 
-  _ButtonStyle _resolveStyle(HCraftColorScheme colors) {
-    switch (widget.variant) {
-      case HCraftButtonVariant.primary:
-        return _ButtonStyle(
-          background: colors.primary,
-          foreground: const Color(0xFFFFFFFF),
-          border: colors.primary,
-          hoverBackground: _darken(colors.primary, 0.08),
-        );
-      case HCraftButtonVariant.secondary:
-        return _ButtonStyle(
-          background: colors.surface,
-          foreground: colors.text,
-          border: colors.border,
-          hoverBackground: _darken(colors.surface, 0.04),
-        );
-      case HCraftButtonVariant.outline:
-        return _ButtonStyle(
-          background: const Color(0x00000000),
-          foreground: colors.text,
-          border: colors.border,
-          hoverBackground: colors.surface,
-        );
-      case HCraftButtonVariant.ghost:
-        return _ButtonStyle(
-          background: const Color(0x00000000),
-          foreground: colors.text,
-          border: const Color(0x00000000),
-          hoverBackground: colors.surface,
-        );
-      case HCraftButtonVariant.destructive:
-        return _ButtonStyle(
-          background: colors.destructive,
-          foreground: const Color(0xFFFFFFFF),
-          border: colors.destructive,
-          hoverBackground: _darken(colors.destructive, 0.08),
-        );
+  double get _iconOnlyHeight {
+    switch (size) {
+      case HCraftButtonSize.sm: return 28;
+      case HCraftButtonSize.md: return 32;
+      case HCraftButtonSize.lg: return 36;
     }
   }
 
-  Color _darken(Color color, double amount) {
-    final hsl = HSLColor.fromColor(color);
-    return hsl
-        .withLightness((hsl.lightness - amount).clamp(0.0, 1.0))
-        .toColor();
+  Color get _backgroundColor {
+    if (_isDisabled) return const Color(0xFFA2A2A6); // grey-300
+    switch (variant) {
+      case HCraftButtonVariant.primary600: return const Color(0xFF35268B);
+      case HCraftButtonVariant.primary700: return const Color(0xFF18104A);
+      case HCraftButtonVariant.primary500: return const Color(0xFF5542CA);
+      case HCraftButtonVariant.outline: return const Color(0x00000000); // Transparent
+      case HCraftButtonVariant.ghost: return const Color(0x00000000);   // Transparent
+    }
+  }
+
+  Color get _textColor {
+    if (_isDisabled) return const Color(0xFFF1F1F1); // grey-100
+    switch (variant) {
+      case HCraftButtonVariant.outline: return const Color(0xFF83858C);
+      case HCraftButtonVariant.ghost: return const Color(0xFF3F4044);
+      default: return const Color(0xFFF1F1F1);
+    }
+  }
+
+  BorderSide get _borderSide {
+    if (_isDisabled) return BorderSide.none;
+    if (variant == HCraftButtonVariant.outline) {
+      return const BorderSide(width: 1, color: Color(0xFF83858C)); // grey-400
+    }
+    return BorderSide.none;
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = HCraftTheme.of(context);
-    final style = _resolveStyle(theme.colorScheme);
-    final radius = BorderRadius.circular(theme.borderRadius);
-    final opacity = _enabled ? 1.0 : 0.5;
+    final bool isIconOnly = label == null;
 
-    final bg = _hovering && _enabled ? style.hoverBackground : style.background;
-    final showBorder = widget.variant == HCraftButtonVariant.outline ||
-        widget.variant == HCraftButtonVariant.secondary;
+    Widget content;
 
-    return HCraftAnimatedBuilder(
-      animation: _scaleAnimation,
-      builder: (context, child) {
-        return Transform.scale(
-          scale: _scaleAnimation.value,
-          child: child,
-        );
-      },
-      child: MouseRegion(
-        cursor:
-            _enabled ? SystemMouseCursors.click : SystemMouseCursors.forbidden,
-        onEnter: (_) => setState(() => _hovering = true),
-        onExit: (_) => setState(() => _hovering = false),
-        child: GestureDetector(
-          onTapDown: _handleTapDown,
-          onTapUp: _handleTapUp,
-          onTapCancel: _handleTapCancel,
-          onTap: _enabled ? widget.onPressed : null,
-          child: AnimatedOpacity(
-            opacity: opacity,
-            duration: const Duration(milliseconds: 150),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 150),
-              curve: Curves.easeOut,
-              width: widget.width,
-              padding: _padding(),
-              decoration: BoxDecoration(
-                color: bg,
-                borderRadius: radius,
-                border: showBorder
-                    ? Border.all(color: style.border, width: 1.0)
-                    : null,
-                boxShadow: (widget.variant == HCraftButtonVariant.primary ||
-                            widget.variant ==
-                                HCraftButtonVariant.destructive) &&
-                        _enabled
-                    ? [
-                        BoxShadow(
-                          color: bg.withValues(alpha: 0.25),
-                          blurRadius: _pressing ? 4 : 8,
-                          offset: Offset(0, _pressing ? 1 : 2),
-                        ),
-                      ]
-                    : null,
-              ),
-              child: Row(
-                mainAxisSize:
-                    widget.width != null ? MainAxisSize.max : MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (widget.loading) ...[
-                    _LoadingSpinner(
-                      color: style.foreground,
-                      size: _iconSize(),
-                    ),
-                    const SizedBox(width: 8),
-                  ] else if (widget.icon != null) ...[
-                    IconTheme(
-                      data: IconThemeData(
-                        color: style.foreground,
-                        size: _iconSize(),
-                      ),
-                      child: widget.icon!,
-                    ),
-                    const SizedBox(width: 8),
-                  ],
-                  Text(
-                    widget.loading ? 'Loading...' : widget.label,
-                    style: TextStyle(
-                      color: style.foreground,
-                      fontSize: _fontSize(),
-                      fontWeight: FontWeight.w500,
-                      fontFamily: theme.fontFamily,
-                      letterSpacing: -0.1,
-                      height: 1.2,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+    if (isIconOnly) {
+      content = Container(
+        height: _iconOnlyHeight,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: ShapeDecoration(
+          color: _backgroundColor,
+          shape: RoundedRectangleBorder(
+            side: _borderSide,
+            borderRadius: BorderRadius.circular(6),
           ),
         ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          spacing: 10,
+          children: [
+            SizedBox(
+              width: _iconSizeIconOnly,
+              height: _iconSizeIconOnly,
+              child: _wrapWithIconTheme(icon!, isIconOnly),
+            ),
+          ],
+        ),
+      );
+    } else {
+      content = Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: ShapeDecoration(
+          color: _backgroundColor,
+          shape: RoundedRectangleBorder(
+            side: _borderSide,
+            borderRadius: BorderRadius.circular(6),
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          spacing: 10,
+          children: [
+            if (prefixIcon != null)
+              SizedBox(
+                width: _iconSizeTextButton,
+                height: _iconSizeTextButton,
+                child: _wrapWithIconTheme(prefixIcon!, isIconOnly),
+              ),
+            Text(
+              label!,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: _textColor,
+                fontSize: _fontSize,
+                fontFamily: 'Inter',
+                fontWeight: FontWeight.w500,
+                height: _lineHeight,
+              ),
+            ),
+            if (suffixIcon != null)
+              SizedBox(
+                width: _iconSizeTextButton,
+                height: _iconSizeTextButton,
+                child: _wrapWithIconTheme(suffixIcon!, isIconOnly),
+              ),
+          ],
+        ),
+      );
+    }
+
+    return MouseRegion(
+      cursor: _isDisabled ? SystemMouseCursors.forbidden : SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: _isDisabled ? null : onPressed,
+        behavior: HitTestBehavior.opaque,
+        child: content,
       ),
     );
   }
-}
 
-class _ButtonStyle {
-  final Color background;
-  final Color foreground;
-  final Color border;
-  final Color hoverBackground;
-
-  const _ButtonStyle({
-    required this.background,
-    required this.foreground,
-    required this.border,
-    required this.hoverBackground,
-  });
-}
-
-/// Minimal animated loading spinner.
-class _LoadingSpinner extends StatefulWidget {
-  final Color color;
-  final double size;
-
-  const _LoadingSpinner({required this.color, required this.size});
-
-  @override
-  State<_LoadingSpinner> createState() => _LoadingSpinnerState();
-}
-
-class _LoadingSpinnerState extends State<_LoadingSpinner>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 800),
-    )..repeat();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return HCraftAnimatedBuilder(
-      animation: _controller,
-      builder: (context, _) {
-        return Transform.rotate(
-          angle: _controller.value * 2 * 3.14159265,
-          child: CustomPaint(
-            size: Size.square(widget.size),
-            painter: _SpinnerPainter(color: widget.color),
-          ),
-        );
-      },
+  Widget _wrapWithIconTheme(Widget iconWidget, bool isIconOnly) {
+    return IconTheme(
+      data: IconThemeData(
+        color: _textColor,
+        size: isIconOnly ? _iconSizeIconOnly : _iconSizeTextButton,
+      ),
+      child: iconWidget,
     );
   }
-}
-
-class _SpinnerPainter extends CustomPainter {
-  final Color color;
-
-  _SpinnerPainter({required this.color});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final strokeWidth = size.width * 0.15;
-    final radius = (size.width - strokeWidth) / 2;
-    final center = Offset(size.width / 2, size.height / 2);
-
-    // Track (faint).
-    canvas.drawCircle(
-      center,
-      radius,
-      Paint()
-        ..color = color.withValues(alpha: 0.2)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = strokeWidth,
-    );
-
-    // Arc (visible).
-    final rect = Rect.fromCircle(center: center, radius: radius);
-    canvas.drawArc(
-      rect,
-      -1.5708, // -pi/2
-      2.0944, // 2*pi/3 (120 degrees)
-      false,
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = strokeWidth
-        ..strokeCap = StrokeCap.round,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_SpinnerPainter oldDelegate) =>
-      color != oldDelegate.color;
-}
-
-/// Provides icon theme to subtree (minimal, no material dependency).
-class IconTheme extends InheritedWidget {
-  final IconThemeData data;
-
-  const IconTheme({
-    super.key,
-    required this.data,
-    required super.child,
-  });
-
-  static IconThemeData of(BuildContext context) {
-    final theme = context.dependOnInheritedWidgetOfExactType<IconTheme>();
-    return theme?.data ?? const IconThemeData();
-  }
-
-  @override
-  bool updateShouldNotify(IconTheme oldWidget) => data != oldWidget.data;
-}
-
-class IconThemeData {
-  final Color? color;
-  final double? size;
-
-  const IconThemeData({this.color, this.size});
 }

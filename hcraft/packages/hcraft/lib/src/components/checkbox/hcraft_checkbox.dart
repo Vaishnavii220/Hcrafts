@@ -1,29 +1,28 @@
 import 'package:flutter/widgets.dart';
 
+import '../../theme/hcraft_colors.dart';
 import '../../theme/hcraft_theme.dart';
-import '../../utils/animated_builder.dart';
 
-/// Checkbox state.
-enum HCraftCheckboxState {
-  unchecked,
-  checked,
-  indeterminate,
-}
-
-/// A sleek checkbox with smooth animation, label support, and indeterminate state.
+/// A checkbox with label, matching the HCraft design system.
+///
+/// ```dart
+/// HCraftCheckbox(
+///   value: true,
+///   label: 'Accept terms',
+///   onChanged: (v) => setState(() => _accepted = v),
+/// )
+/// ```
 class HCraftCheckbox extends StatefulWidget {
-  final HCraftCheckboxState value;
-  final ValueChanged<HCraftCheckboxState>? onChanged;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
   final String? label;
-  final String? description;
   final bool disabled;
 
   const HCraftCheckbox({
     super.key,
-    this.value = HCraftCheckboxState.unchecked,
+    this.value = false,
     this.onChanged,
     this.label,
-    this.description,
     this.disabled = false,
   });
 
@@ -35,10 +34,8 @@ class _HCraftCheckboxState extends State<HCraftCheckbox>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _animation;
-  bool _hovering = false;
 
   bool get _enabled => !widget.disabled && widget.onChanged != null;
-  bool get _active => widget.value != HCraftCheckboxState.unchecked;
 
   @override
   void initState() {
@@ -46,7 +43,7 @@ class _HCraftCheckboxState extends State<HCraftCheckbox>
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 150),
-      value: _active ? 1.0 : 0.0,
+      value: widget.value ? 1.0 : 0.0,
     );
     _animation = CurvedAnimation(
       parent: _controller,
@@ -58,7 +55,7 @@ class _HCraftCheckboxState extends State<HCraftCheckbox>
   void didUpdateWidget(HCraftCheckbox oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.value != oldWidget.value) {
-      if (_active) {
+      if (widget.value) {
         _controller.forward();
       } else {
         _controller.reverse();
@@ -74,191 +71,147 @@ class _HCraftCheckboxState extends State<HCraftCheckbox>
 
   void _toggle() {
     if (!_enabled) return;
-    final next = widget.value == HCraftCheckboxState.checked
-        ? HCraftCheckboxState.unchecked
-        : HCraftCheckboxState.checked;
-    widget.onChanged!(next);
+    widget.onChanged!(!widget.value);
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = HCraftTheme.of(context);
-    final colors = theme.colorScheme;
-    final opacity = _enabled ? 1.0 : 0.5;
+    final typo = theme.typography;
 
-    final box = HCraftAnimatedBuilder(
-      animation: _animation,
-      builder: (context, _) {
-        final active = _animation.value > 0.5;
-        return AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          width: 18,
-          height: 18,
-          decoration: BoxDecoration(
-            color: active ? colors.primary : colors.background,
-            borderRadius: BorderRadius.circular(4),
-            border: Border.all(
-              color: active
-                  ? colors.primary
-                  : _hovering && _enabled
-                      ? colors.primary.withValues(alpha: 0.5)
-                      : colors.border,
-              width: 1.5,
-            ),
-            boxShadow: _hovering && _enabled
-                ? [
-                    BoxShadow(
-                      color: colors.primary.withValues(alpha: 0.1),
-                      blurRadius: 0,
-                      spreadRadius: 2,
-                    ),
-                  ]
-                : null,
-          ),
-          child: CustomPaint(
-            painter: _CheckPainter(
-              progress: _animation.value,
-              color: const Color(0xFFFFFFFF),
-              isIndeterminate:
-                  widget.value == HCraftCheckboxState.indeterminate,
-            ),
-          ),
-        );
-      },
-    );
-
-    Widget result = MouseRegion(
-      cursor:
-          _enabled ? SystemMouseCursors.click : SystemMouseCursors.forbidden,
-      onEnter: (_) => setState(() => _hovering = true),
-      onExit: (_) => setState(() => _hovering = false),
+    return MouseRegion(
+      cursor: _enabled
+          ? SystemMouseCursors.click
+          : SystemMouseCursors.basic,
       child: GestureDetector(
         onTap: _toggle,
         behavior: HitTestBehavior.opaque,
-        child: AnimatedOpacity(
-          opacity: opacity,
-          duration: const Duration(milliseconds: 150),
-          child: widget.label != null || widget.description != null
-              ? Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(top: 1),
-                      child: box,
-                    ),
-                    const SizedBox(width: 10),
-                    Flexible(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (widget.label != null)
-                            Text(
-                              widget.label!,
-                              style: TextStyle(
-                                color: colors.text,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w400,
-                                fontFamily: theme.fontFamily,
-                                letterSpacing: -0.1,
-                                height: 1.3,
-                              ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            // ── Checkbox box ──────────────────────────────────────
+            ListenableBuilder(
+              listenable: _animation,
+              builder: (context, _) {
+                final checked = _animation.value > 0.5;
+                final Color bgColor;
+                final Color borderColor;
+                final bool showBorder;
+
+                if (widget.disabled && checked) {
+                  bgColor = HCraftColors.surface.disabledActive;
+                  borderColor = HCraftColors.border.subtle;
+                  showBorder = true;
+                } else if (widget.disabled) {
+                  bgColor = HCraftColors.surface.disabled;
+                  borderColor = HCraftColors.border.subtle;
+                  showBorder = true;
+                } else if (checked) {
+                  bgColor = HCraftColors.primary[600]!;
+                  borderColor = HCraftColors.primary[600]!;
+                  showBorder = false;
+                } else {
+                  bgColor = HCraftColors.white;
+                  borderColor = HCraftColors.border.subtle;
+                  showBorder = true;
+                }
+
+                return AnimatedContainer(
+                  duration: const Duration(milliseconds: 150),
+                  width: 16,
+                  height: 16,
+                  decoration: BoxDecoration(
+                    color: bgColor,
+                    borderRadius: BorderRadius.circular(4),
+                    border: showBorder
+                        ? Border.all(
+                            width: 1.07,
+                            color: borderColor,
+                          )
+                        : null,
+                    boxShadow: !widget.disabled && !checked
+                        ? const [
+                            BoxShadow(
+                              color: HCraftColors.shadow,
+                              blurRadius: 2,
+                              offset: Offset(0, 1),
                             ),
-                          if (widget.description != null) ...[
-                            const SizedBox(height: 2),
-                            Text(
-                              widget.description!,
-                              style: TextStyle(
-                                color: colors.textMuted,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w400,
-                                fontFamily: theme.fontFamily,
-                                height: 1.35,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
-                )
-              : box,
+                          ]
+                        : null,
+                  ),
+                  child: checked
+                      ? CustomPaint(
+                          painter: _CheckmarkPainter(
+                            progress: _animation.value,
+                            color: HCraftColors.white,
+                          ),
+                        )
+                      : null,
+                );
+              },
+            ),
+
+            if (widget.label != null) ...[
+              const SizedBox(width: 8),
+              Text(
+                widget.label!,
+                style: typo.small.medium.copyWith(
+                  color: HCraftColors.text.primary,
+                  height: 1.0,
+                ),
+              ),
+            ],
+          ],
         ),
       ),
     );
-
-    return result;
   }
 }
 
-/// Draws animated checkmark or indeterminate dash.
-class _CheckPainter extends CustomPainter {
+/// Draws an animated checkmark.
+class _CheckmarkPainter extends CustomPainter {
   final double progress;
   final Color color;
-  final bool isIndeterminate;
 
-  _CheckPainter({
-    required this.progress,
-    required this.color,
-    required this.isIndeterminate,
-  });
+  _CheckmarkPainter({required this.progress, required this.color});
 
   @override
   void paint(Canvas canvas, Size size) {
     if (progress < 0.01) return;
 
     final paint = Paint()
-      ..color = color.withValues(alpha: progress)
+      ..color = color.withValues(alpha: progress.clamp(0.0, 1.0))
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0
+      ..strokeWidth = 1.6
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
-    final cx = size.width / 2;
-    final cy = size.height / 2;
+    final p1 = Offset(size.width * 0.2, size.height * 0.5);
+    final p2 = Offset(size.width * 0.4, size.height * 0.7);
+    final p3 = Offset(size.width * 0.8, size.height * 0.28);
 
-    if (isIndeterminate) {
-      // Horizontal dash.
-      final w = size.width * 0.35 * progress;
-      canvas.drawLine(
-        Offset(cx - w, cy),
-        Offset(cx + w, cy),
-        paint,
+    final path = Path();
+    if (progress <= 0.5) {
+      final t = progress * 2;
+      path.moveTo(p1.dx, p1.dy);
+      path.lineTo(
+        p1.dx + (p2.dx - p1.dx) * t,
+        p1.dy + (p2.dy - p1.dy) * t,
       );
     } else {
-      // Checkmark.
-      final path = Path();
-      final p1 = Offset(size.width * 0.22, cy);
-      final p2 = Offset(size.width * 0.42, size.height * 0.65);
-      final p3 = Offset(size.width * 0.78, size.height * 0.3);
-
-      if (progress <= 0.5) {
-        // First stroke: p1 -> p2.
-        final t = progress * 2;
-        path.moveTo(p1.dx, p1.dy);
-        path.lineTo(
-          p1.dx + (p2.dx - p1.dx) * t,
-          p1.dy + (p2.dy - p1.dy) * t,
-        );
-      } else {
-        // Full first stroke + partial second stroke.
-        final t = (progress - 0.5) * 2;
-        path.moveTo(p1.dx, p1.dy);
-        path.lineTo(p2.dx, p2.dy);
-        path.lineTo(
-          p2.dx + (p3.dx - p2.dx) * t,
-          p2.dy + (p3.dy - p2.dy) * t,
-        );
-      }
-      canvas.drawPath(path, paint);
+      final t = (progress - 0.5) * 2;
+      path.moveTo(p1.dx, p1.dy);
+      path.lineTo(p2.dx, p2.dy);
+      path.lineTo(
+        p2.dx + (p3.dx - p2.dx) * t,
+        p2.dy + (p3.dy - p2.dy) * t,
+      );
     }
+    canvas.drawPath(path, paint);
   }
 
   @override
-  bool shouldRepaint(_CheckPainter old) =>
-      progress != old.progress ||
-      color != old.color ||
-      isIndeterminate != old.isIndeterminate;
+  bool shouldRepaint(_CheckmarkPainter old) =>
+      progress != old.progress || color != old.color;
 }
-

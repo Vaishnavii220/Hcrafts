@@ -7,38 +7,56 @@ class CardPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = HCraftTheme.of(context).colorScheme;
-
     return PreviewScaffold(
       title: 'Card',
       children: [
-        const PreviewSection('DEFAULT'),
-        HCraftCard(
-          child: Text('Default card with subtle border and shadow.', style: TextStyle(color: colors.text, fontSize: 13)),
-        ),
-        const PreviewSection('BORDERED'),
-        HCraftCard(
-          variant: HCraftCardVariant.bordered,
-          child: Text('Bordered card — thicker border, no shadow.', style: TextStyle(color: colors.text, fontSize: 13)),
-        ),
-        const PreviewSection('ELEVATED'),
-        HCraftCard(
-          variant: HCraftCardVariant.elevated,
-          child: Text('Elevated card with prominent shadow.', style: TextStyle(color: colors.text, fontSize: 13)),
-        ),
-        const PreviewSection('CLICKABLE'),
-        HCraftCard(
-          variant: HCraftCardVariant.clickable,
-          onTap: () {},
-          child: Text('Clickable card — hover to lift, press to scale.', style: TextStyle(color: colors.text, fontSize: 13)),
-        ),
-        const PreviewSection('WITH HEADER & FOOTER'),
-        HCraftCard(
-          header: Text('Settings', style: TextStyle(color: colors.text, fontSize: 14, fontWeight: FontWeight.w600)),
-          footer: Text('Last updated: just now', style: TextStyle(color: colors.textMuted, fontSize: 12)),
-          child: Text('Card body content goes here.', style: TextStyle(color: colors.text, fontSize: 13)),
+        const PreviewSection('KPI CARD'),
+        HCraftKpiCard(
+          label: 'Total Meetings',
+          value: '124',
+          iconBuilder: (c) => CustomPaint(painter: _CalendarIcon(color: c)),
         ),
       ],
     );
   }
+}
+
+class _CalendarIcon extends CustomPainter {
+  final Color color;
+  _CalendarIcon({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final rect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(
+          size.width * 0.1, size.height * 0.2, size.width * 0.8, size.height * 0.7),
+      const Radius.circular(3),
+    );
+    canvas.drawRRect(rect, paint);
+    canvas.drawLine(
+      Offset(size.width * 0.33, size.height * 0.1),
+      Offset(size.width * 0.33, size.height * 0.3),
+      paint,
+    );
+    canvas.drawLine(
+      Offset(size.width * 0.67, size.height * 0.1),
+      Offset(size.width * 0.67, size.height * 0.3),
+      paint,
+    );
+    canvas.drawLine(
+      Offset(size.width * 0.1, size.height * 0.45),
+      Offset(size.width * 0.9, size.height * 0.45),
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_CalendarIcon old) => color != old.color;
 }

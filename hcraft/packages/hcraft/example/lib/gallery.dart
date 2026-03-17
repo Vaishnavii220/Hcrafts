@@ -5,21 +5,28 @@ class GalleryPage extends StatelessWidget {
   const GalleryPage({super.key});
 
   static const _components = [
+    ('Accordion', '/accordion'),
     ('Button', '/button'),
     ('Input', '/input'),
     ('Badge', '/badge'),
+    ('Calendar', '/calendar'),
     ('Card', '/card'),
     ('Alert', '/alert'),
     ('Avatar', '/avatar'),
     ('Checkbox', '/checkbox'),
     ('Switch', '/switch'),
-    ('Select', '/select'),
+    ('Dropdown', '/dropdown'),
     ('Modal', '/modal'),
+    ('Pagination', '/pagination'),
     ('Toast', '/toast'),
     ('Progress', '/progress'),
     ('Tabs', '/tabs'),
     ('Chip', '/chip'),
     ('Skeleton', '/skeleton'),
+    ('File Input', '/file-input'),
+    ('Header', '/header'),
+    ('Meetscribe', '/meetscribe'),
+    ('Sidebar', '/sidebar'),
   ];
 
   @override

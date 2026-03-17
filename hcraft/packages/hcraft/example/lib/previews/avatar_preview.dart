@@ -11,38 +11,13 @@ class AvatarPreview extends StatelessWidget {
       title: 'Avatar',
       children: [
         const PreviewSection('SIZES'),
-        Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          crossAxisAlignment: WrapCrossAlignment.center,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
           children: const [
-            HCraftAvatar(initials: 'SM', size: HCraftAvatarSize.sm),
-            HCraftAvatar(initials: 'MD', size: HCraftAvatarSize.md),
-            HCraftAvatar(initials: 'LG', size: HCraftAvatarSize.lg),
-            HCraftAvatar(initials: 'XL', size: HCraftAvatarSize.xl),
+            HCraftAvatar(initial: 'A', size: HCraftAvatarSize.sm),
+            SizedBox(width: 16),
+            HCraftAvatar(initial: 'A', size: HCraftAvatarSize.md),
           ],
-        ),
-        const PreviewSection('WITH STATUS'),
-        Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          children: const [
-            HCraftAvatar(initials: 'ON', status: HCraftAvatarStatus.online),
-            HCraftAvatar(initials: 'AW', status: HCraftAvatarStatus.away),
-            HCraftAvatar(initials: 'BS', status: HCraftAvatarStatus.busy),
-            HCraftAvatar(initials: 'OF', status: HCraftAvatarStatus.offline),
-          ],
-        ),
-        const PreviewSection('GROUP'),
-        HCraftAvatarGroup(
-          avatars: const [
-            HCraftAvatar(initials: 'AB'),
-            HCraftAvatar(initials: 'CD'),
-            HCraftAvatar(initials: 'EF'),
-            HCraftAvatar(initials: 'GH'),
-            HCraftAvatar(initials: 'IJ'),
-          ],
-          maxVisible: 3,
         ),
       ],
     );

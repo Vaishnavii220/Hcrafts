@@ -41,7 +41,7 @@ class AlertPreview extends StatelessWidget {
           dismissible: true,
           action: HCraftButton(
             label: 'Retry',
-            variant: HCraftButtonVariant.destructive,
+            variant: HCraftButtonVariant.primary600,
             size: HCraftButtonSize.sm,
             onPressed: () {},
           ),

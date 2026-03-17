@@ -10,53 +10,160 @@ class TabsPreview extends StatefulWidget {
 }
 
 class _TabsPreviewState extends State<TabsPreview> {
-  int _underline = 0;
-  int _pill = 0;
-  int _def = 0;
+  int _index = 0;
 
   @override
   Widget build(BuildContext context) {
-    final colors = HCraftTheme.of(context).colorScheme;
-    text(String s) => Text(s, style: TextStyle(color: colors.text, fontSize: 13));
-
     return PreviewScaffold(
       title: 'Tabs',
       children: [
-        const PreviewSection('UNDERLINE'),
-        HCraftTabs(
-          variant: HCraftTabVariant.underline,
-          tabs: const [
-            HCraftTab(label: 'Overview'),
-            HCraftTab(label: 'Analytics'),
-            HCraftTab(label: 'Settings'),
-          ],
-          selectedIndex: _underline,
-          onChanged: (i) => setState(() => _underline = i),
-          children: [text('Overview content'), text('Analytics content'), text('Settings content')],
-        ),
-        const PreviewSection('PILL'),
-        HCraftTabs(
-          variant: HCraftTabVariant.pill,
-          tabs: const [
-            HCraftTab(label: 'Day'),
-            HCraftTab(label: 'Week'),
-            HCraftTab(label: 'Month'),
-          ],
-          selectedIndex: _pill,
-          onChanged: (i) => setState(() => _pill = i),
-        ),
         const PreviewSection('DEFAULT'),
         HCraftTabs(
-          variant: HCraftTabVariant.defaultTab,
-          tabs: const [
-            HCraftTab(label: 'Code'),
-            HCraftTab(label: 'Preview'),
-            HCraftTab(label: 'Docs', enabled: false),
+          tabs: [
+            HCraftTab(
+              label: 'profile',
+              iconBuilder: (c) => CustomPaint(painter: _PersonIcon(color: c)),
+            ),
+            HCraftTab(
+              label: 'notification',
+              iconBuilder: (c) => CustomPaint(painter: _BellIcon(color: c)),
+            ),
+            HCraftTab(
+              label: 'theme',
+              iconBuilder: (c) =>
+                  CustomPaint(painter: _CheckCircleIcon(color: c)),
+            ),
+            HCraftTab(
+              label: 'help',
+              iconBuilder: (c) =>
+                  CustomPaint(painter: _InfoCircleIcon(color: c)),
+            ),
           ],
-          selectedIndex: _def,
-          onChanged: (i) => setState(() => _def = i),
+          selectedIndex: _index,
+          onChanged: (i) => setState(() => _index = i),
         ),
       ],
     );
   }
+}
+
+// ─── Preview icons ──────────────────────────────────────────────────
+
+class _PersonIcon extends CustomPainter {
+  final Color color;
+  _PersonIcon({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final cx = size.width / 2;
+    canvas.drawCircle(Offset(cx, size.height * 0.3), size.width * 0.18, paint);
+    final bodyPath = Path()
+      ..moveTo(size.width * 0.18, size.height * 0.85)
+      ..quadraticBezierTo(
+          cx, size.height * 0.55, size.width * 0.82, size.height * 0.85);
+    canvas.drawPath(bodyPath, paint);
+  }
+
+  @override
+  bool shouldRepaint(_PersonIcon old) => color != old.color;
+}
+
+class _BellIcon extends CustomPainter {
+  final Color color;
+  _BellIcon({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final cx = size.width / 2;
+    final path = Path()
+      ..moveTo(size.width * 0.2, size.height * 0.65)
+      ..lineTo(size.width * 0.2, size.height * 0.4)
+      ..quadraticBezierTo(
+          size.width * 0.2, size.height * 0.12, cx, size.height * 0.12)
+      ..quadraticBezierTo(size.width * 0.8, size.height * 0.12,
+          size.width * 0.8, size.height * 0.4)
+      ..lineTo(size.width * 0.8, size.height * 0.65)
+      ..lineTo(size.width * 0.15, size.height * 0.65);
+    canvas.drawPath(path, paint);
+    canvas.drawLine(
+      Offset(cx - size.width * 0.08, size.height * 0.78),
+      Offset(cx + size.width * 0.08, size.height * 0.78),
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_BellIcon old) => color != old.color;
+}
+
+class _CheckCircleIcon extends CustomPainter {
+  final Color color;
+  _CheckCircleIcon({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final cx = size.width / 2;
+    final cy = size.height / 2;
+    canvas.drawCircle(Offset(cx, cy), size.width * 0.4, paint);
+    final check = Path()
+      ..moveTo(size.width * 0.3, cy)
+      ..lineTo(size.width * 0.45, size.height * 0.62)
+      ..lineTo(size.width * 0.7, size.height * 0.38);
+    canvas.drawPath(check, paint);
+  }
+
+  @override
+  bool shouldRepaint(_CheckCircleIcon old) => color != old.color;
+}
+
+class _InfoCircleIcon extends CustomPainter {
+  final Color color;
+  _InfoCircleIcon({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final cx = size.width / 2;
+    final cy = size.height / 2;
+    canvas.drawCircle(Offset(cx, cy), size.width * 0.4, paint);
+    final dotPaint = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(Offset(cx, size.height * 0.33), 1.2, dotPaint);
+    canvas.drawLine(
+      Offset(cx, size.height * 0.45),
+      Offset(cx, size.height * 0.68),
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_InfoCircleIcon old) => color != old.color;
 }

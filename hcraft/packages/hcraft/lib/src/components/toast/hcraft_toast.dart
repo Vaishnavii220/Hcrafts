@@ -1,14 +1,8 @@
 import 'package:flutter/widgets.dart';
 
+import '../../theme/hcraft_colors.dart';
 import '../../theme/hcraft_theme.dart';
-
-/// Toast variant styles.
-enum HCraftToastVariant {
-  success,
-  error,
-  info,
-  warning,
-}
+import '../../theme/hcraft_typography.dart';
 
 /// Position where the toast appears.
 enum HCraftToastPosition {
@@ -22,18 +16,47 @@ enum HCraftToastPosition {
 
 /// Configuration for a single toast notification.
 class HCraftToastData {
+  /// The title/message text.
   final String message;
+
+  /// Optional description below the title.
   final String? description;
-  final HCraftToastVariant variant;
+
+  /// Optional action label (e.g. "Undo"). Tapping calls [onAction].
+  final String? actionLabel;
+
+  /// Called when [actionLabel] is tapped.
+  final VoidCallback? onAction;
+
+  /// Optional primary action label (e.g. "Download now").
+  final String? primaryActionLabel;
+
+  /// Called when [primaryActionLabel] is tapped.
+  final VoidCallback? onPrimaryAction;
+
+  /// Optional secondary action label (e.g. "Remind later").
+  final String? secondaryActionLabel;
+
+  /// Called when [secondaryActionLabel] is tapped.
+  final VoidCallback? onSecondaryAction;
+
+  /// Builds a leading icon (18x16). Receives a color for tinting.
+  final Widget Function(Color color)? iconBuilder;
+
+  /// Auto-dismiss duration.
   final Duration duration;
-  final Widget? action;
 
   const HCraftToastData({
     required this.message,
     this.description,
-    this.variant = HCraftToastVariant.info,
+    this.actionLabel,
+    this.onAction,
+    this.primaryActionLabel,
+    this.onPrimaryAction,
+    this.secondaryActionLabel,
+    this.onSecondaryAction,
+    this.iconBuilder,
     this.duration = const Duration(seconds: 4),
-    this.action,
   });
 }
 
@@ -47,16 +70,26 @@ class HCraftToast {
     BuildContext context, {
     required String message,
     String? description,
-    HCraftToastVariant variant = HCraftToastVariant.info,
+    String? actionLabel,
+    VoidCallback? onAction,
+    String? primaryActionLabel,
+    VoidCallback? onPrimaryAction,
+    String? secondaryActionLabel,
+    VoidCallback? onSecondaryAction,
+    Widget Function(Color color)? iconBuilder,
     Duration duration = const Duration(seconds: 4),
-    Widget? action,
   }) {
     _key.currentState?._addToast(HCraftToastData(
       message: message,
       description: description,
-      variant: variant,
+      actionLabel: actionLabel,
+      onAction: onAction,
+      primaryActionLabel: primaryActionLabel,
+      onPrimaryAction: onPrimaryAction,
+      secondaryActionLabel: secondaryActionLabel,
+      onSecondaryAction: onSecondaryAction,
+      iconBuilder: iconBuilder,
       duration: duration,
-      action: action,
     ));
   }
 
@@ -136,7 +169,6 @@ class _HCraftToastOverlayState extends State<HCraftToastOverlay> {
       child: Stack(
         children: [
           widget.child,
-          // Toast stack.
           Positioned.fill(
             child: IgnorePointer(
               ignoring: _toasts.isEmpty,
@@ -147,8 +179,9 @@ class _HCraftToastOverlayState extends State<HCraftToastOverlay> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.end,
-                    verticalDirection:
-                        _isBottom ? VerticalDirection.up : VerticalDirection.down,
+                    verticalDirection: _isBottom
+                        ? VerticalDirection.up
+                        : VerticalDirection.down,
                     children: _toasts.map((entry) {
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 8),
@@ -199,6 +232,11 @@ class _HCraftToastWidgetState extends State<_HCraftToastWidget>
   late Animation<Offset> _slideAnimation;
   bool _dismissHover = false;
 
+  bool get _hasDescription => widget.data.description != null;
+  bool get _hasActions =>
+      widget.data.primaryActionLabel != null ||
+      widget.data.secondaryActionLabel != null;
+
   @override
   void initState() {
     super.initState();
@@ -231,243 +269,233 @@ class _HCraftToastWidgetState extends State<_HCraftToastWidget>
     widget.onDismiss();
   }
 
-  _ToastStyle _resolveStyle() {
-    switch (widget.data.variant) {
-      case HCraftToastVariant.success:
-        return const _ToastStyle(
-          accent: Color(0xFF22C55E),
-          background: Color(0xFFFFFFFF),
-          icon: _ToastIconType.success,
-        );
-      case HCraftToastVariant.error:
-        return const _ToastStyle(
-          accent: Color(0xFFEF4444),
-          background: Color(0xFFFFFFFF),
-          icon: _ToastIconType.error,
-        );
-      case HCraftToastVariant.info:
-        return const _ToastStyle(
-          accent: Color(0xFF3B82F6),
-          background: Color(0xFFFFFFFF),
-          icon: _ToastIconType.info,
-        );
-      case HCraftToastVariant.warning:
-        return const _ToastStyle(
-          accent: Color(0xFFF59E0B),
-          background: Color(0xFFFFFFFF),
-          icon: _ToastIconType.warning,
-        );
-    }
+  Widget _buildCloseButton() {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _dismissHover = true),
+      onExit: (_) => setState(() => _dismissHover = false),
+      child: GestureDetector(
+        onTap: _dismiss,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 120),
+          width: 19,
+          height: 16,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: _dismissHover
+                ? HCraftColors.surface.hover
+                : HCraftColors.transparent,
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: SizedBox(
+            width: 14,
+            height: 14,
+            child: CustomPaint(
+              painter: _CloseIconPainter(color: HCraftColors.text.body),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLeadingIcon() {
+    if (widget.data.iconBuilder == null) return const SizedBox.shrink();
+    return SizedBox(
+      width: 19,
+      height: 16,
+      child: Center(
+        child: SizedBox(
+          width: 18,
+          height: 16,
+          child: widget.data.iconBuilder!(HCraftColors.text.body),
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = HCraftTheme.of(context);
-    final colors = theme.colorScheme;
-    final style = _resolveStyle();
-    final radius = BorderRadius.circular(theme.borderRadius);
+    final typo = theme.typography;
+
+    // Simple toast (no description): compact row layout.
+    // With description: column layout with more padding.
+    final isCompact = !_hasDescription && !_hasActions;
 
     return SlideTransition(
       position: _slideAnimation,
       child: FadeTransition(
         opacity: _fadeAnimation,
         child: Container(
-          width: 360,
-          decoration: BoxDecoration(
-            color: style.background,
-            borderRadius: radius,
-            border: Border.all(
-              color: colors.border.withValues(alpha: 0.6),
-              width: 1,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: colors.text.withValues(alpha: 0.08),
-                blurRadius: 16,
-                offset: const Offset(0, 4),
-              ),
-            ],
+          constraints: BoxConstraints(
+            maxWidth: isCompact ? 400 : 344,
           ),
-          clipBehavior: Clip.antiAlias,
-          child: Row(
+          padding: EdgeInsets.all(isCompact ? 12 : 22),
+          decoration: ShapeDecoration(
+            color: HCraftColors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(6),
+            ),
+          ),
+          child: isCompact ? _buildCompact(typo) : _buildFull(typo),
+        ),
+      ),
+    );
+  }
+
+  /// Compact single-row toast: icon + title (236w) + action + close.
+  /// Spacing: 6px between all items.
+  Widget _buildCompact(HCraftTypography typo) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        // Leading icon.
+        if (widget.data.iconBuilder != null) ...[
+          _buildLeadingIcon(),
+          const SizedBox(width: 6),
+        ],
+
+        // Title.
+        SizedBox(
+          width: 236,
+          child: Text(
+            widget.data.message,
+            style: typo.small.medium.copyWith(
+              color: HCraftColors.text.body,
+              height: 1.71,
+            ),
+          ),
+        ),
+
+        // Action link (e.g. "Undo").
+        if (widget.data.actionLabel != null) ...[
+          const SizedBox(width: 6),
+          _ActionLink(
+            label: widget.data.actionLabel!,
+            color: HCraftColors.primary[600]!,
+            typography: typo,
+            onTap: widget.data.onAction,
+          ),
+        ],
+
+        const SizedBox(width: 6),
+        _buildCloseButton(),
+      ],
+    );
+  }
+
+  /// Full toast with description and/or action buttons.
+  Widget _buildFull(HCraftTypography typo) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Content column.
+        Expanded(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Accent bar.
-              Container(
-                width: 4,
-                constraints: const BoxConstraints(minHeight: 56),
-                color: style.accent,
-              ),
-
-              // Icon.
-              Padding(
-                padding: const EdgeInsets.only(left: 12, top: 14),
-                child: SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CustomPaint(
-                    painter: _ToastIconPainter(
-                      type: style.icon,
-                      color: style.accent,
-                    ),
-                  ),
+              // Title.
+              Text(
+                widget.data.message,
+                style: typo.small.medium.copyWith(
+                  color: HCraftColors.text.body,
+                  height: 1.71,
                 ),
               ),
 
-              // Content.
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(10, 12, 8, 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        widget.data.message,
-                        style: TextStyle(
-                          color: colors.text,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          fontFamily: theme.fontFamily,
-                          letterSpacing: -0.1,
-                          height: 1.3,
-                        ),
-                      ),
-                      if (widget.data.description != null) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          widget.data.description!,
-                          style: TextStyle(
-                            color: colors.textMuted,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w400,
-                            fontFamily: theme.fontFamily,
-                            height: 1.35,
-                          ),
-                        ),
-                      ],
-                      if (widget.data.action != null) ...[
-                        const SizedBox(height: 8),
-                        widget.data.action!,
-                      ],
-                    ],
+              // Description.
+              if (widget.data.description != null) ...[
+                const SizedBox(height: 3),
+                Text(
+                  widget.data.description!,
+                  style: typo.caption.regular.copyWith(
+                    color: HCraftColors.text.body,
+                    height: 1.50,
                   ),
                 ),
-              ),
+              ],
 
-              // Close button.
-              Padding(
-                padding: const EdgeInsets.only(top: 8, right: 8),
-                child: MouseRegion(
-                  cursor: SystemMouseCursors.click,
-                  onEnter: (_) => setState(() => _dismissHover = true),
-                  onExit: (_) => setState(() => _dismissHover = false),
-                  child: GestureDetector(
-                    onTap: _dismiss,
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 120),
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: _dismissHover
-                            ? colors.surface
-                            : const Color(0x00000000),
-                        borderRadius: BorderRadius.circular(4),
+              // Action buttons.
+              if (_hasActions) ...[
+                const SizedBox(height: 13),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (widget.data.secondaryActionLabel != null)
+                      _ActionLink(
+                        label: widget.data.secondaryActionLabel!,
+                        color: HCraftColors.grey[700]!,
+                        typography: typo,
+                        onTap: widget.data.onSecondaryAction,
                       ),
-                      child: SizedBox(
-                        width: 12,
-                        height: 12,
-                        child: CustomPaint(
-                          painter: _CloseIconPainter(
-                            color: colors.textMuted,
-                          ),
-                        ),
+                    if (widget.data.secondaryActionLabel != null &&
+                        widget.data.primaryActionLabel != null)
+                      const SizedBox(width: 20),
+                    if (widget.data.primaryActionLabel != null)
+                      _ActionLink(
+                        label: widget.data.primaryActionLabel!,
+                        color: HCraftColors.primary[600]!,
+                        typography: typo,
+                        onTap: widget.data.onPrimaryAction,
                       ),
-                    ),
-                  ),
+                  ],
                 ),
-              ),
+              ],
             ],
+          ),
+        ),
+
+        const SizedBox(width: 8),
+        _buildCloseButton(),
+      ],
+    );
+  }
+}
+
+/// Tappable action link inside a toast.
+class _ActionLink extends StatefulWidget {
+  final String label;
+  final Color color;
+  final HCraftTypography typography;
+  final VoidCallback? onTap;
+
+  const _ActionLink({
+    required this.label,
+    required this.color,
+    required this.typography,
+    this.onTap,
+  });
+
+  @override
+  State<_ActionLink> createState() => _ActionLinkState();
+}
+
+class _ActionLinkState extends State<_ActionLink> {
+  bool _hovering = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovering = true),
+      onExit: (_) => setState(() => _hovering = false),
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: Text(
+          widget.label,
+          style: widget.typography.small.medium.copyWith(
+            color: widget.color,
+            height: 1.29,
+            decoration:
+                _hovering ? TextDecoration.underline : TextDecoration.none,
           ),
         ),
       ),
     );
   }
-}
-
-class _ToastStyle {
-  final Color accent;
-  final Color background;
-  final _ToastIconType icon;
-
-  const _ToastStyle({
-    required this.accent,
-    required this.background,
-    required this.icon,
-  });
-}
-
-enum _ToastIconType { success, error, info, warning }
-
-/// Draws toast variant icons.
-class _ToastIconPainter extends CustomPainter {
-  final _ToastIconType type;
-  final Color color;
-
-  _ToastIconPainter({required this.type, required this.color});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5
-      ..strokeCap = StrokeCap.round;
-
-    final cx = size.width / 2;
-    final cy = size.height / 2;
-    final r = size.width * 0.45;
-
-    canvas.drawCircle(Offset(cx, cy), r, paint);
-
-    final fill = Paint()
-      ..color = color
-      ..style = PaintingStyle.fill;
-
-    switch (type) {
-      case _ToastIconType.success:
-        final path = Path()
-          ..moveTo(cx - r * 0.35, cy)
-          ..lineTo(cx - r * 0.05, cy + r * 0.35)
-          ..lineTo(cx + r * 0.4, cy - r * 0.25);
-        canvas.drawPath(path, paint);
-        break;
-      case _ToastIconType.error:
-        final d = r * 0.3;
-        canvas.drawLine(Offset(cx - d, cy - d), Offset(cx + d, cy + d), paint);
-        canvas.drawLine(Offset(cx + d, cy - d), Offset(cx - d, cy + d), paint);
-        break;
-      case _ToastIconType.info:
-        canvas.drawCircle(Offset(cx, cy - r * 0.35), 1.2, fill);
-        canvas.drawLine(
-          Offset(cx, cy - r * 0.05),
-          Offset(cx, cy + r * 0.5),
-          paint,
-        );
-        break;
-      case _ToastIconType.warning:
-        canvas.drawLine(
-          Offset(cx, cy - r * 0.4),
-          Offset(cx, cy + r * 0.1),
-          paint,
-        );
-        canvas.drawCircle(Offset(cx, cy + r * 0.4), 1.2, fill);
-        break;
-    }
-  }
-
-  @override
-  bool shouldRepaint(_ToastIconPainter old) =>
-      type != old.type || color != old.color;
 }
 
 /// Draws X close icon.

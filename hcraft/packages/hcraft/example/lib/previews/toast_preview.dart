@@ -10,52 +10,44 @@ class ToastPreview extends StatelessWidget {
     return PreviewScaffold(
       title: 'Toast',
       children: [
-        const PreviewSection('VARIANTS'),
+        const PreviewSection('TOASTS'),
         Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
             HCraftButton(
-              label: 'Success',
+              label: 'Simple',
               size: HCraftButtonSize.sm,
               onPressed: () => HCraftToast.show(
                 context,
-                message: 'File uploaded',
-                description: 'report_q4.pdf uploaded successfully.',
-                variant: HCraftToastVariant.success,
+                message: 'Your email has been sent',
+                actionLabel: 'Undo',
+                iconBuilder: (c) =>
+                    CustomPaint(painter: _MailIcon(color: c)),
               ),
             ),
             HCraftButton(
-              label: 'Error',
-              variant: HCraftButtonVariant.destructive,
-              size: HCraftButtonSize.sm,
-              onPressed: () => HCraftToast.show(
-                context,
-                message: 'Upload failed',
-                description: 'Please check your connection and try again.',
-                variant: HCraftToastVariant.error,
-              ),
-            ),
-            HCraftButton(
-              label: 'Info',
+              label: 'With Description',
               variant: HCraftButtonVariant.outline,
               size: HCraftButtonSize.sm,
               onPressed: () => HCraftToast.show(
                 context,
-                message: 'New version available',
-                description: 'Update to v2.0 for the latest features.',
-                variant: HCraftToastVariant.info,
+                message: 'Update is available',
+                description:
+                    'We\'ve added some new components and sections download it now',
               ),
             ),
             HCraftButton(
-              label: 'Warning',
-              variant: HCraftButtonVariant.secondary,
+              label: 'With Actions',
+              variant: HCraftButtonVariant.primary500,
               size: HCraftButtonSize.sm,
               onPressed: () => HCraftToast.show(
                 context,
-                message: 'Low storage',
-                description: 'You have less than 100 MB remaining.',
-                variant: HCraftToastVariant.warning,
+                message: 'Update is available',
+                description:
+                    'We\'ve added some new components and sections download it now',
+                secondaryActionLabel: 'Remind later',
+                primaryActionLabel: 'Download now',
               ),
             ),
           ],
@@ -63,4 +55,38 @@ class ToastPreview extends StatelessWidget {
       ],
     );
   }
+}
+
+class _MailIcon extends CustomPainter {
+  final Color color;
+  _MailIcon({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final rect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(0, size.height * 0.15, size.width, size.height * 0.7),
+      const Radius.circular(2),
+    );
+    canvas.drawRRect(rect, paint);
+    canvas.drawLine(
+      Offset(0, size.height * 0.15),
+      Offset(size.width / 2, size.height * 0.55),
+      paint,
+    );
+    canvas.drawLine(
+      Offset(size.width, size.height * 0.15),
+      Offset(size.width / 2, size.height * 0.55),
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_MailIcon old) => color != old.color;
 }

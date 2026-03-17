@@ -1,46 +1,80 @@
 import 'package:flutter/widgets.dart';
 
+import '../../theme/hcraft_colors.dart';
 import '../../theme/hcraft_theme.dart';
-import '../../theme/hcraft_color_scheme.dart';
 
-/// Input variant styles.
-enum HCraftInputVariant {
-  /// Standard input.
-  defaultInput,
-
-  /// Cannot be edited.
-  disabled,
-
-  /// Shows error state with red border.
-  error,
-
-  /// Obscures text for passwords.
-  password,
-}
-
-/// A sleek text input with focus animation, variants, and optional icon support.
+/// A text input component matching the Figma design spec.
+///
+/// The visual state is determined automatically by the properties you set:
+/// - **Default**: Normal input with white background, no border.
+/// - **Disabled**: Set [enabled] to `false` → grey background (#DADADA).
+/// - **Error**: Set [errorText] → red border (#DC2626) and red helper text.
+/// - **Success**: Set [successText] → green border (#22C55E) and green helper text.
+///
+/// ```dart
+/// HCraftInput(
+///   label: 'Email',
+///   hintText: 'Enter your email',
+///   errorText: isInvalid ? 'Invalid email' : null,
+///   successText: isValid ? 'Looks good!' : null,
+///   enabled: true,
+/// )
+/// ```
 class HCraftInput extends StatefulWidget {
-  final String? placeholder;
+  /// Label text displayed above the input field.
   final String? label;
+
+  /// Hint/helper text displayed below the input field (grey).
+  final String? hintText;
+
+  /// Error text — when set, shows error state (red border + red helper text).
+  /// Takes priority over [hintText] and [successText].
   final String? errorText;
-  final HCraftInputVariant variant;
+
+  /// Success text — when set, shows success state (green border + green helper text).
+  /// Takes priority over [hintText]. Ignored if [errorText] is set.
+  final String? successText;
+
+  /// Whether the input is interactive. When false, shows disabled styling.
+  final bool enabled;
+
+  /// Optional controller for the text field.
   final TextEditingController? controller;
+
+  /// Called when the text changes.
   final ValueChanged<String>? onChanged;
+
+  /// Called when the user submits (e.g. presses Enter).
   final ValueChanged<String>? onSubmitted;
+
+  /// Optional leading icon widget.
   final Widget? prefixIcon;
+
+  /// Optional trailing icon widget (16×16 from Figma).
   final Widget? suffixIcon;
+
+  /// Whether to obscure the input text (for passwords).
   final bool obscureText;
+
+  /// Keyboard type for the input.
   final TextInputType? keyboardType;
+
+  /// Maximum number of lines.
   final int maxLines;
+
+  /// Whether to autofocus this input.
   final bool autofocus;
+
+  /// Optional focus node.
   final FocusNode? focusNode;
 
   const HCraftInput({
     super.key,
-    this.placeholder,
     this.label,
+    this.hintText,
     this.errorText,
-    this.variant = HCraftInputVariant.defaultInput,
+    this.successText,
+    this.enabled = true,
     this.controller,
     this.onChanged,
     this.onSubmitted,
@@ -60,14 +94,13 @@ class HCraftInput extends StatefulWidget {
 class _HCraftInputState extends State<HCraftInput> {
   late FocusNode _focusNode;
   bool _focused = false;
-  bool _hovering = false;
   bool _obscured = true;
 
-  bool get _isPassword =>
-      widget.variant == HCraftInputVariant.password || widget.obscureText;
-  bool get _isDisabled => widget.variant == HCraftInputVariant.disabled;
-  bool get _isError =>
-      widget.variant == HCraftInputVariant.error || widget.errorText != null;
+  // ── Computed state helpers ──────────────────────────────────────
+  bool get _isDisabled => !widget.enabled;
+  bool get _isError => widget.errorText != null;
+  bool get _isSuccess => !_isError && widget.successText != null;
+  bool get _isPassword => widget.obscureText;
 
   @override
   void initState() {
@@ -97,193 +130,184 @@ class _HCraftInputState extends State<HCraftInput> {
     setState(() => _focused = _focusNode.hasFocus);
   }
 
-  Color _borderColor(HCraftColorScheme colors) {
-    if (_isError) return colors.destructive;
-    if (_focused) return colors.primary;
-    if (_hovering && !_isDisabled) return _darken(colors.border, 0.06);
-    return colors.border;
+  // ── Style resolution (Figma spec) ──────────────────────────────
+
+  /// Input field background.
+  Color get _background {
+    if (_isDisabled) return HCraftColors.surface.disabledInput; // #DADADA
+    return HCraftColors.white;
   }
 
-  Color _darken(Color color, double amount) {
-    final hsl = HSLColor.fromColor(color);
-    return hsl
-        .withLightness((hsl.lightness - amount).clamp(0.0, 1.0))
-        .toColor();
+  /// Input field border (null = no border).
+  Border? get _border {
+    if (_isError) {
+      return Border.all(width: 1, color: HCraftColors.status.red.solid);   // #DC2626
+    }
+    if (_isSuccess) {
+      return Border.all(width: 1, color: HCraftColors.status.green.solid); // #22C55E
+    }
+    // Default & disabled: no border
+    return null;
+  }
+
+  /// Label text color.
+  Color get _labelColor {
+    if (_isDisabled) return HCraftColors.grey[300]!; // #A2A2A6
+    return HCraftColors.grey[700]!;                  // #1A1A1E
+  }
+
+  /// Input text color.
+  Color get _textColor {
+    if (_isDisabled) return HCraftColors.grey[300]!; // #A2A2A6
+    return HCraftColors.grey[700]!;                  // #1A1A1E
+  }
+
+  /// Helper text below the input — picks the right text and color.
+  String? get _helperText => widget.errorText ?? widget.successText ?? widget.hintText;
+
+  Color get _helperColor {
+    if (_isError) return HCraftColors.status.red.solid;    // #DC2626
+    if (_isSuccess) return HCraftColors.status.green.solid; // #22C55E
+    return HCraftColors.grey[300]!;                         // #A2A2A6
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = HCraftTheme.of(context);
-    final colors = theme.colorScheme;
-    final radius = BorderRadius.circular(theme.borderRadius);
+    final typo = theme.typography;
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Label.
+        // ── Label ───────────────────────────────────────────────
+        // Figma: Inter 16px w400 h1.50, grey-700 / grey-300 (disabled)
         if (widget.label != null) ...[
-          Text(
-            widget.label!,
-            style: TextStyle(
-              color: _isError ? colors.destructive : colors.text,
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-              fontFamily: theme.fontFamily,
-              letterSpacing: -0.1,
-              height: 1.2,
+          SizedBox(
+            width: double.infinity,
+            child: Text(
+              widget.label!,
+              style: typo.body.regular.copyWith(
+                color: _labelColor,
+                height: 1.50,
+              ),
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 6), // spacing: 6 from Figma
         ],
 
-        // Input field.
-        MouseRegion(
-          cursor: _isDisabled
-              ? SystemMouseCursors.forbidden
-              : SystemMouseCursors.text,
-          onEnter: (_) => setState(() => _hovering = true),
-          onExit: (_) => setState(() => _hovering = false),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 150),
-            curve: Curves.easeOut,
-            decoration: BoxDecoration(
-              color: _isDisabled
-                  ? colors.surface
-                  : colors.background,
-              borderRadius: radius,
-              border: Border.all(
-                color: _borderColor(colors),
-                width: _focused ? 1.5 : 1.0,
-              ),
-              boxShadow: _focused && !_isError
-                  ? [
-                      BoxShadow(
-                        color: colors.primary.withValues(alpha: 0.1),
-                        blurRadius: 0,
-                        spreadRadius: 3,
-                      ),
-                    ]
-                  : _focused && _isError
-                      ? [
-                          BoxShadow(
-                            color: colors.destructive.withValues(alpha: 0.1),
-                            blurRadius: 0,
-                            spreadRadius: 3,
-                          ),
-                        ]
-                      : null,
-            ),
-            child: Row(
-              children: [
-                // Prefix icon.
-                if (widget.prefixIcon != null)
-                  Padding(
-                    padding: const EdgeInsets.only(left: 12),
-                    child: _IconWrapper(
-                      color: colors.textMuted,
-                      size: 16,
-                      child: widget.prefixIcon!,
-                    ),
-                  ),
-
-                // Text field.
-                Expanded(
-                  child: EditableText(
-                    controller:
-                        widget.controller ?? TextEditingController(),
-                    focusNode: _focusNode,
-                    style: TextStyle(
-                      color: _isDisabled ? colors.textMuted : colors.text,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w400,
-                      fontFamily: theme.fontFamily,
-                      letterSpacing: -0.1,
-                      height: 1.5,
-                    ),
-                    cursorColor: _isError ? colors.destructive : colors.primary,
-                    backgroundCursorColor: colors.border,
-                    keyboardType: widget.keyboardType,
-                    obscureText: _isPassword && _obscured,
-                    maxLines: widget.maxLines,
-                    autofocus: widget.autofocus,
-                    readOnly: _isDisabled,
-                    onChanged: widget.onChanged,
-                    onSubmitted: widget.onSubmitted,
-                    cursorWidth: 1.5,
-                    cursorRadius: const Radius.circular(1),
-                    paintCursorAboveText: false,
-                    selectionColor: colors.primary.withValues(alpha: 0.2),
-                  ),
+        // ── Input field + helper text ───────────────────────────
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Input field
+            // Figma: padding h16 v10, borderRadius 6, white/#DADADA bg
+            MouseRegion(
+              cursor: _isDisabled
+                  ? SystemMouseCursors.forbidden
+                  : SystemMouseCursors.text,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 150),
+                curve: Curves.easeOut,
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                decoration: BoxDecoration(
+                  color: _background,
+                  borderRadius: BorderRadius.circular(6),
+                  border: _border,
                 ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    // Prefix icon (16×16)
+                    if (widget.prefixIcon != null) ...[
+                      SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: widget.prefixIcon!,
+                      ),
+                      const SizedBox(width: 8),
+                    ],
 
-                // Password toggle or suffix icon.
-                if (_isPassword)
-                  GestureDetector(
-                    onTap: () => setState(() => _obscured = !_obscured),
-                    child: Padding(
-                      padding: const EdgeInsets.only(right: 12),
-                      child: MouseRegion(
-                        cursor: SystemMouseCursors.click,
-                        child: _IconWrapper(
-                          color: colors.textMuted,
-                          size: 16,
-                          child: _EyeIcon(visible: !_obscured),
+                    // Text field
+                    // Figma: Inter 16px w500 h1.50, grey-700 / grey-300
+                    Expanded(
+                      child: EditableText(
+                        controller:
+                            widget.controller ?? TextEditingController(),
+                        focusNode: _focusNode,
+                        style: typo.body.medium.copyWith(
+                          color: _textColor,
+                          height: 1.50,
+                        ),
+                        cursorColor: _isError
+                            ? HCraftColors.status.red.solid
+                            : HCraftColors.primary[500]!,
+                        backgroundCursorColor: HCraftColors.grey[300]!,
+                        keyboardType: widget.keyboardType,
+                        obscureText: _isPassword && _obscured,
+                        maxLines: widget.maxLines,
+                        autofocus: widget.autofocus,
+                        readOnly: _isDisabled,
+                        onChanged: widget.onChanged,
+                        onSubmitted: widget.onSubmitted,
+                        cursorWidth: 1.5,
+                        cursorRadius: const Radius.circular(1),
+                        paintCursorAboveText: false,
+                        selectionColor:
+                            HCraftColors.primary[500]!.withValues(alpha: 0.2),
+                      ),
+                    ),
+
+                    // Password toggle (16×16)
+                    if (_isPassword) ...[
+                      const SizedBox(width: 8),
+                      GestureDetector(
+                        onTap: () => setState(() => _obscured = !_obscured),
+                        child: MouseRegion(
+                          cursor: SystemMouseCursors.click,
+                          child: SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: _EyeIcon(visible: !_obscured),
+                          ),
                         ),
                       ),
-                    ),
-                  )
-                else if (widget.suffixIcon != null)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 12),
-                    child: _IconWrapper(
-                      color: colors.textMuted,
-                      size: 16,
-                      child: widget.suffixIcon!,
+                    ]
+                    // Suffix icon (16×16)
+                    else if (widget.suffixIcon != null) ...[
+                      const SizedBox(width: 8),
+                      SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: widget.suffixIcon!,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+
+            // Helper text (hint / error / success)
+            // Figma: Inter 12px w400 h1.33, padding 4
+            if (_helperText != null)
+              Padding(
+                padding: const EdgeInsets.all(4),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Text(
+                    _helperText!,
+                    style: typo.caption.regular.copyWith(
+                      color: _helperColor,
+                      height: 1.33,
                     ),
                   ),
-              ],
-            ),
-          ),
+                ),
+              ),
+          ],
         ),
-
-        // Error text.
-        if (widget.errorText != null) ...[
-          const SizedBox(height: 6),
-          Text(
-            widget.errorText!,
-            style: TextStyle(
-              color: colors.destructive,
-              fontSize: 12,
-              fontWeight: FontWeight.w400,
-              fontFamily: theme.fontFamily,
-              height: 1.3,
-            ),
-          ),
-        ],
       ],
-    );
-  }
-}
-
-/// Wraps an icon widget with color and size.
-class _IconWrapper extends StatelessWidget {
-  final Color color;
-  final double size;
-  final Widget child;
-
-  const _IconWrapper({
-    required this.color,
-    required this.size,
-    required this.child,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: size,
-      height: size,
-      child: child,
     );
   }
 }
@@ -298,7 +322,7 @@ class _EyeIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     return CustomPaint(
       painter: _EyePainter(
-        color: const Color(0xFF6B7280),
+        color: HCraftColors.grey[300]!,
         visible: visible,
       ),
     );

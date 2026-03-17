@@ -2,18 +2,90 @@
 
 > A collection of beautifully designed, reusable Flutter widgets you can drop into any app.
 
-[![pub version](https://img.shields.io/pub/v/hcraft.svg)](https://pub.dev/packages/hcraft)
-[![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![flutter](https://img.shields.io/badge/flutter-3.0%2B-blue.svg)](https://flutter.dev)
+---
+
+## Overview
+
+HCraft is a Flutter UI component library — a set of 15 production-ready, reusable widgets published to pub.dev, with a live documentation site. Built by Humancloud.
+
+| Layer | Path | Tech |
+|-------|------|------|
+| Flutter package | `packages/hcraft/` | Dart / Flutter 3.10+ |
+| Example/preview app | `packages/hcraft/example/` | Flutter Web |
+| Docs site | `docs/` | Astro Starlight |
+
+
+**Key design decisions:**
+- Zero external dependencies — only `flutter/widgets.dart`, no Material
+- 5 built-in themes (default, dark, ocean, slate, rose) with configurable color scheme, border radius, spacing scale, and font family
+- Custom canvas-painted spinners, HSLColor-based color manipulation, polished interaction animations
+
+**Deployment:** Docs at [hcraft.vercel.app](https://hcraft.vercel.app) · Live previews at [hcrafts-4p9d.vercel.app](https://hcrafts-4p9d.vercel.app) · Package on [pub.dev](https://pub.dev/packages/hcraft)
 
 ---
 
-## What is HCraft?
+## Project Setup
 
-HCraft is a custom Flutter component library — 15+ production-ready widgets with full variant support, a built-in theme system, and a public documentation site where developers can browse every component, see live interactive previews, and copy-paste code directly into their apps.
+### Prerequisites
 
-**Docs site:** [hcraft.vercel.app](https://hcraft.vercel.app)  
-**Package:** [pub.dev/packages/hcraft](https://pub.dev/packages/hcraft)
+| Tool | Version | Install |
+|------|---------|---------|
+| Flutter SDK | 3.10+ | [flutter.dev/docs/get-started/install](https://flutter.dev/docs/get-started/install) |
+| Dart SDK | 3.10+ | Included with Flutter |
+| Node.js | 18+ | [nodejs.org](https://nodejs.org) (for docs site only) |
+| Git | any | [git-scm.com](https://git-scm.com) |
+
+### Windows
+
+```bash
+# 1. Clone the repo
+git clone https://github.com/humancloud/hcraft.git
+cd hcraft
+
+# 2. Install Flutter dependencies
+cd packages\hcraft
+flutter pub get
+
+# 3. Run the example/preview app
+cd example
+flutter run -d chrome
+
+# 4. (Optional) Run the docs site
+cd ..\..\..\docs
+npm install
+npm run dev
+# Opens at http://localhost:4321
+```
+
+### Linux / macOS
+
+```bash
+# 1. Clone the repo
+git clone https://github.com/humancloud/hcraft.git
+cd hcraft
+
+# 2. Install Flutter dependencies
+cd packages/hcraft
+flutter pub get
+
+# 3. Run the example/preview app
+cd example
+flutter run -d chrome
+
+# 4. (Optional) Run the docs site
+cd ../../../docs
+npm install
+npm run dev
+# Opens at http://localhost:4321
+```
+
+### Verify Setup
+
+```bash
+# From packages/hcraft/
+flutter test        # Run tests
+flutter analyze     # Check for lint issues
+```
 
 ---
 
@@ -56,65 +128,6 @@ HCraftButton(
 
 ---
 
-## Components
-
-### Launch Components (v1.0)
-
-| Component | Variants |
-|-----------|----------|
-| **Button** | Primary, Secondary, Outline, Ghost, Destructive, Loading |
-| **Input** | Default, Disabled, Error, Password, With Icon |
-| **Card** | Default, Bordered, Elevated, Clickable |
-| **Badge** | Default, Success, Warning, Danger, Outline |
-| **Alert** | Info, Success, Warning, Error, With Action |
-| **Avatar** | Default, With Initials, With Status, Group |
-| **Checkbox** | Default, Indeterminate, Disabled, With Label |
-| **Switch** | Default, Disabled, With Label |
-| **Select** | Default, Multi-select, Searchable, Disabled |
-| **Modal** | Default, Confirmation, Fullscreen, With Form |
-| **Toast** | Success, Error, Info, Warning, Action |
-| **Progress** | Linear, Circular, Indeterminate |
-| **Tabs** | Default, Pill, Underline |
-| **Chip** | Default, Removable, Selectable, Icon |
-| **Skeleton** | Text, Card, Avatar, List |
-
----
-
-## Theming
-
-HCraft includes a full theming system. Customize the entire library from one place:
-
-```dart
-HCraftTheme(
-  colorScheme: HCraftColorScheme(
-    primary: Color(0xFF2563EB),
-    secondary: Color(0xFF64748B),
-    destructive: Color(0xFFEF4444),
-    background: Color(0xFFFFFFFF),
-    surface: Color(0xFFF9FAFB),
-    border: Color(0xFFE5E7EB),
-    text: Color(0xFF111827),
-    textMuted: Color(0xFF6B7280),
-  ),
-  borderRadius: HCraftRadius.md,        // sm | md | lg | full
-  fontFamily: 'Inter',
-  spacing: HCraftSpacing.comfortable,
-  child: MyApp(),
-)
-```
-
-### Built-in Themes
-
-| Theme | Description |
-|-------|-------------|
-| `HCraftTheme.default` | Clean, minimal — blue accent, works for most apps |
-| `HCraftTheme.dark` | Dark background variant |
-| `HCraftTheme.ocean` | Deep blue tones — fintech, productivity |
-| `HCraftTheme.slate` | Neutral gray — professional, enterprise |
-| `HCraftTheme.rose` | Warm pink tones — lifestyle, consumer apps |
-
----
-
 ## Project Structure
 
 ```
@@ -142,7 +155,7 @@ hcraft/
 
 ## How Widget Previews Work
 
-The docs site embeds live, interactive Flutter widgets — not screenshots.
+The docs site embeds live, interactive Flutter widgets.
 
 ```
 Build widget in Flutter
@@ -184,19 +197,6 @@ Contributions are welcome! Here's how to get involved:
 5. Open a pull request
 
 Please read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting.
-
----
-
-## Roadmap (v1.x)
-
-- [ ] Date Picker & Calendar
-- [ ] Data Table (sortable, paginated)
-- [ ] Bottom Sheet
-- [ ] Stepper / Wizard
-- [ ] Search Bar with autocomplete
-- [ ] Rating widget
-- [ ] OTP Input
-- [ ] Drag and Drop List
 
 ---
 

@@ -1,168 +1,182 @@
+//designation badges are not added yet
+
 import 'package:flutter/widgets.dart';
 
+import '../../theme/hcraft_colors.dart';
 import '../../theme/hcraft_theme.dart';
-import '../../theme/hcraft_color_scheme.dart';
 
-/// Badge variant styles.
-enum HCraftBadgeVariant {
-  /// Default neutral badge.
-  defaultBadge,
+/// Badge color presets.
+enum HCraftBadgeColor {
+  /// Red — critical, error.
+  red,
 
-  /// Green success indicator.
-  success,
+  /// Amber — warning, high priority, pending.
+  amber,
 
-  /// Amber warning indicator.
-  warning,
+  /// Teal — medium priority.
+  teal,
 
-  /// Red danger indicator.
-  danger,
+  /// Green — success, resolved.
+  green,
 
-  /// Bordered outline style.
-  outline,
+  /// Grey — low priority, info.
+  grey,
+
+  /// Primary indigo — branded, AI.
+  primary,
+
+  /// Blue — in progress, active.
+  blue,
+
+  /// Purple — under review, special.
+  purple,
 }
 
-/// Badge size presets.
-enum HCraftBadgeSize {
-  sm,
-  md,
-  lg,
+/// Badge visual style.
+enum HCraftBadgeStyle {
+  /// Filled background, white text.
+  solid,
+
+  /// Tinted background, colored border and text.
+  outlined,
+
+  /// Light role/designation badge — no border, regular weight.
+  designation,
 }
 
-/// A compact, pill-shaped label for status, counts, or tags.
+/// Badge shape.
+enum HCraftBadgeShape {
+  /// Rounded corners (6px radius).
+  rounded,
+
+  /// Fully rounded pill shape.
+  pill,
+}
+
+/// A compact label for severity, status, or tags.
+///
+/// ```dart
+/// HCraftBadge(label: 'Critical', color: HCraftBadgeColor.red);
+/// HCraftBadge(label: 'In Progress', color: HCraftBadgeColor.blue, badgeStyle: HCraftBadgeStyle.outlined);
+/// HCraftBadge(label: 'Admin', badgeStyle: HCraftBadgeStyle.designation);
+/// ```
 class HCraftBadge extends StatelessWidget {
   final String label;
-  final HCraftBadgeVariant variant;
-  final HCraftBadgeSize size;
-  final Widget? icon;
-  final bool dot;
+  final HCraftBadgeColor color;
+  final HCraftBadgeStyle badgeStyle;
+  final HCraftBadgeShape shape;
+  final Widget? leading;
 
   const HCraftBadge({
     super.key,
     required this.label,
-    this.variant = HCraftBadgeVariant.defaultBadge,
-    this.size = HCraftBadgeSize.md,
-    this.icon,
-    this.dot = false,
+    this.color = HCraftBadgeColor.grey,
+    this.badgeStyle = HCraftBadgeStyle.solid,
+    this.shape = HCraftBadgeShape.rounded,
+    this.leading,
   });
 
-  EdgeInsets _padding() {
-    switch (size) {
-      case HCraftBadgeSize.sm:
-        return const EdgeInsets.symmetric(horizontal: 6, vertical: 2);
-      case HCraftBadgeSize.md:
-        return const EdgeInsets.symmetric(horizontal: 8, vertical: 3);
-      case HCraftBadgeSize.lg:
-        return const EdgeInsets.symmetric(horizontal: 10, vertical: 4);
+  _BadgeColors _resolveColors() {
+    if (badgeStyle == HCraftBadgeStyle.designation) {
+      final d = HCraftColors.status.designation;
+      return _BadgeColors(
+        background: d.light,
+        foreground: d.foreground,
+        border: HCraftColors.transparent,
+      );
+    }
+
+    final swatch = _statusForColor(color);
+
+    switch (badgeStyle) {
+      case HCraftBadgeStyle.solid:
+        return _BadgeColors(
+          background: swatch.solid,
+          foreground: HCraftColors.white,
+          border: HCraftColors.transparent,
+        );
+      case HCraftBadgeStyle.outlined:
+        return _BadgeColors(
+          background: swatch.light,
+          foreground: swatch.foreground,
+          border: swatch.border,
+        );
+      case HCraftBadgeStyle.designation:
+        // Handled above, won't reach here.
+        return _BadgeColors(
+          background: HCraftColors.transparent,
+          foreground: HCraftColors.transparent,
+          border: HCraftColors.transparent,
+        );
     }
   }
 
-  double _fontSize() {
-    switch (size) {
-      case HCraftBadgeSize.sm:
-        return 10;
-      case HCraftBadgeSize.md:
-        return 11;
-      case HCraftBadgeSize.lg:
-        return 12;
+  static dynamic _statusForColor(HCraftBadgeColor color) {
+    switch (color) {
+      case HCraftBadgeColor.red:
+        return HCraftColors.status.red;
+      case HCraftBadgeColor.amber:
+        return HCraftColors.status.amber;
+      case HCraftBadgeColor.teal:
+        return HCraftColors.status.teal;
+      case HCraftBadgeColor.green:
+        return HCraftColors.status.green;
+      case HCraftBadgeColor.grey:
+        return HCraftColors.status.neutral;
+      case HCraftBadgeColor.primary:
+        return _primarySwatch;
+      case HCraftBadgeColor.blue:
+        return HCraftColors.status.blue;
+      case HCraftBadgeColor.purple:
+        return HCraftColors.status.purple;
     }
   }
 
-  double _iconSize() {
-    switch (size) {
-      case HCraftBadgeSize.sm:
-        return 10;
-      case HCraftBadgeSize.md:
-        return 12;
-      case HCraftBadgeSize.lg:
-        return 14;
-    }
-  }
-
-  _BadgeStyle _resolveStyle(HCraftColorScheme colors) {
-    switch (variant) {
-      case HCraftBadgeVariant.defaultBadge:
-        return _BadgeStyle(
-          background: colors.surface,
-          foreground: colors.text,
-          border: colors.border,
-        );
-      case HCraftBadgeVariant.success:
-        return const _BadgeStyle(
-          background: Color(0xFFECFDF5),
-          foreground: Color(0xFF065F46),
-          border: Color(0xFFA7F3D0),
-        );
-      case HCraftBadgeVariant.warning:
-        return const _BadgeStyle(
-          background: Color(0xFFFFFBEB),
-          foreground: Color(0xFF92400E),
-          border: Color(0xFFFDE68A),
-        );
-      case HCraftBadgeVariant.danger:
-        return _BadgeStyle(
-          background: const Color(0xFFFEF2F2),
-          foreground: colors.destructive,
-          border: const Color(0xFFFECACA),
-        );
-      case HCraftBadgeVariant.outline:
-        return _BadgeStyle(
-          background: const Color(0x00000000),
-          foreground: colors.text,
-          border: colors.border,
-        );
-    }
-  }
+  // Primary uses brand color, not a status swatch.
+  static final _primarySwatch = _SimpleSwatch(
+    solid: HCraftColors.primary[600]!,
+    light: HCraftColors.primary[100]!,
+    foreground: HCraftColors.primary[600]!,
+    border: HCraftColors.primary[500]!,
+  );
 
   @override
   Widget build(BuildContext context) {
     final theme = HCraftTheme.of(context);
-    final style = _resolveStyle(theme.colorScheme);
-    final isOutline = variant == HCraftBadgeVariant.outline;
+    final typo = theme.typography;
+    final colors = _resolveColors();
+    final radius = shape == HCraftBadgeShape.pill ? 9999.0 : 6.0;
 
     return Container(
-      padding: _padding(),
-      decoration: BoxDecoration(
-        color: style.background,
-        borderRadius: BorderRadius.circular(9999),
-        border: Border.all(
-          color: style.border,
-          width: isOutline ? 1.0 : 0.5,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      clipBehavior: Clip.antiAlias,
+      decoration: ShapeDecoration(
+        color: colors.background,
+        shape: RoundedRectangleBorder(
+          side: BorderSide(
+            width: 1.07,
+            color: colors.border,
+          ),
+          borderRadius: BorderRadius.circular(radius),
         ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // Status dot.
-          if (dot) ...[
-            Container(
-              width: _iconSize() * 0.5,
-              height: _iconSize() * 0.5,
-              decoration: BoxDecoration(
-                color: style.foreground,
-                shape: BoxShape.circle,
-              ),
-            ),
-            SizedBox(width: _fontSize() * 0.4),
-          ]
-          // Leading icon.
-          else if (icon != null) ...[
-            SizedBox(
-              width: _iconSize(),
-              height: _iconSize(),
-              child: icon,
-            ),
-            SizedBox(width: _fontSize() * 0.35),
+          if (leading != null) ...[
+            SizedBox(width: 12, height: 12, child: leading),
+            const SizedBox(width: 6),
           ],
-
           Text(
             label,
-            style: TextStyle(
-              color: style.foreground,
-              fontSize: _fontSize(),
-              fontWeight: FontWeight.w500,
-              fontFamily: theme.fontFamily,
-              letterSpacing: 0.1,
-              height: 1.2,
+            style: (badgeStyle == HCraftBadgeStyle.designation
+                    ? typo.caption.regular
+                    : typo.caption.medium)
+                .copyWith(
+              color: colors.foreground,
+              height: 1.33,
             ),
           ),
         ],
@@ -171,13 +185,28 @@ class HCraftBadge extends StatelessWidget {
   }
 }
 
-class _BadgeStyle {
+class _BadgeColors {
   final Color background;
   final Color foreground;
   final Color border;
 
-  const _BadgeStyle({
+  const _BadgeColors({
     required this.background,
+    required this.foreground,
+    required this.border,
+  });
+}
+
+/// Lightweight swatch for non-status colors (e.g. brand primary).
+class _SimpleSwatch {
+  final Color solid;
+  final Color light;
+  final Color foreground;
+  final Color border;
+
+  const _SimpleSwatch({
+    required this.solid,
+    required this.light,
     required this.foreground,
     required this.border,
   });

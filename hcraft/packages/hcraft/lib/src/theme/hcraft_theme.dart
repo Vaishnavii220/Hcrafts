@@ -1,43 +1,47 @@
 import 'package:flutter/widgets.dart';
-
 import 'hcraft_color_scheme.dart';
 import 'hcraft_radius.dart';
 import 'hcraft_spacing.dart';
+import 'hcraft_typography.dart';
 
 /// Theme data that configures all HCraft widgets.
 class HCraftThemeData {
   final HCraftColorScheme colorScheme;
   final double borderRadius;
   final String? fontFamily;
+  final String? secondaryFontFamily;
   final HCraftSpacing spacing;
+  final HCraftTypography typography;
 
-  const HCraftThemeData({
+  HCraftThemeData({
     this.colorScheme = HCraftColorScheme.defaultScheme,
     this.borderRadius = HCraftRadius.md,
     this.fontFamily,
+    this.secondaryFontFamily,
     this.spacing = HCraftSpacing.comfortable,
-  });
+    HCraftTypography? typography,
+  }) : typography = typography ?? HCraftTypography(fontFamily: fontFamily, secondaryFontFamily: secondaryFontFamily);
 
   /// Clean, minimal — blue accent, works for most apps.
-  static const defaultTheme = HCraftThemeData();
+  static final defaultTheme = HCraftThemeData();
 
   /// Dark background variant.
-  static const dark = HCraftThemeData(
+  static final dark = HCraftThemeData(
     colorScheme: HCraftColorScheme.dark,
   );
 
   /// Deep blue tones — fintech, productivity.
-  static const ocean = HCraftThemeData(
+  static final ocean = HCraftThemeData(
     colorScheme: HCraftColorScheme.ocean,
   );
 
   /// Neutral gray — professional, enterprise.
-  static const slate = HCraftThemeData(
+  static final slate = HCraftThemeData(
     colorScheme: HCraftColorScheme.slate,
   );
 
   /// Warm pink tones — lifestyle, consumer apps.
-  static const rose = HCraftThemeData(
+  static final rose = HCraftThemeData(
     colorScheme: HCraftColorScheme.rose,
   );
 
@@ -45,13 +49,17 @@ class HCraftThemeData {
     HCraftColorScheme? colorScheme,
     double? borderRadius,
     String? fontFamily,
+    String? secondaryFontFamily,
     HCraftSpacing? spacing,
+    HCraftTypography? typography,
   }) {
     return HCraftThemeData(
       colorScheme: colorScheme ?? this.colorScheme,
       borderRadius: borderRadius ?? this.borderRadius,
       fontFamily: fontFamily ?? this.fontFamily,
+      secondaryFontFamily: secondaryFontFamily ?? this.secondaryFontFamily,
       spacing: spacing ?? this.spacing,
+      typography: typography ?? this.typography,
     );
   }
 }
@@ -69,6 +77,7 @@ class HCraftTheme extends StatelessWidget {
   final HCraftColorScheme? colorScheme;
   final double? borderRadius;
   final String? fontFamily;
+  final String? secondaryFontFamily;
   final HCraftSpacing? spacing;
   final HCraftThemeData? data;
   final Widget child;
@@ -78,48 +87,54 @@ class HCraftTheme extends StatelessWidget {
     this.colorScheme,
     this.borderRadius,
     this.fontFamily,
+    this.secondaryFontFamily,
     this.spacing,
     this.data,
     required this.child,
   });
 
   /// Creates an HCraftTheme with the default theme.
-  const HCraftTheme.defaultTheme({super.key, required this.child})
+  HCraftTheme.defaultTheme({super.key, required this.child})
       : colorScheme = null,
         borderRadius = null,
         fontFamily = null,
+        secondaryFontFamily = null,
         spacing = null,
         data = HCraftThemeData.defaultTheme;
 
   /// Creates an HCraftTheme with the dark theme.
-  const HCraftTheme.dark({super.key, required this.child})
+  HCraftTheme.dark({super.key, required this.child})
       : colorScheme = null,
         borderRadius = null,
         fontFamily = null,
+        secondaryFontFamily = null,
         spacing = null,
         data = HCraftThemeData.dark;
 
   /// Creates an HCraftTheme with the ocean theme.
-  const HCraftTheme.ocean({super.key, required this.child})
+  HCraftTheme.ocean({super.key, required this.child})
       : colorScheme = null,
         borderRadius = null,
         fontFamily = null,
+        secondaryFontFamily = null,
         spacing = null,
         data = HCraftThemeData.ocean;
 
   /// Creates an HCraftTheme with the slate theme.
-  const HCraftTheme.slate({super.key, required this.child})
+  HCraftTheme.slate({super.key, required this.child})
       : colorScheme = null,
         borderRadius = null,
         fontFamily = null,
+        secondaryFontFamily = null,
         spacing = null,
         data = HCraftThemeData.slate;
 
   /// Creates an HCraftTheme with the rose theme.
-  const HCraftTheme.rose({super.key, required this.child})
+  HCraftTheme.rose({super.key, required this.child})
       : colorScheme = null,
         borderRadius = null,
         fontFamily = null,
+        secondaryFontFamily = null,
         spacing = null,
         data = HCraftThemeData.rose;
 
@@ -127,7 +142,7 @@ class HCraftTheme extends StatelessWidget {
   static HCraftThemeData of(BuildContext context) {
     final inherited =
         context.dependOnInheritedWidgetOfExactType<_HCraftInheritedTheme>();
-    return inherited?.themeData ?? const HCraftThemeData();
+    return inherited?.themeData ?? HCraftThemeData();
   }
 
   HCraftThemeData get _resolvedData {
@@ -136,6 +151,7 @@ class HCraftTheme extends StatelessWidget {
       colorScheme: colorScheme ?? HCraftColorScheme.defaultScheme,
       borderRadius: borderRadius ?? HCraftRadius.md,
       fontFamily: fontFamily,
+      secondaryFontFamily: secondaryFontFamily,
       spacing: spacing ?? HCraftSpacing.comfortable,
     );
   }

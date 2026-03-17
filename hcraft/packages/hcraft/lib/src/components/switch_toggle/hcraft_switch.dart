@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../../theme/hcraft_colors.dart';
 import '../../theme/hcraft_theme.dart';
 
 /// A modern toggle switch with smooth thumb animation and optional label.
@@ -27,15 +28,15 @@ class _HCraftSwitchState extends State<HCraftSwitch>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _position;
-  late Animation<Color?> _trackColor;
   bool _hovering = false;
 
   bool get _enabled => !widget.disabled && widget.onChanged != null;
 
-  static const _trackWidth = 44.0;
+  static const _trackWidth = 48.0;
   static const _trackHeight = 24.0;
   static const _thumbSize = 18.0;
   static const _thumbPadding = 3.0;
+  static const _thumbTravel = _trackWidth - _thumbSize - _thumbPadding * 2;
 
   @override
   void initState() {
@@ -49,7 +50,6 @@ class _HCraftSwitchState extends State<HCraftSwitch>
       parent: _controller,
       curve: Curves.easeInOut,
     );
-    _trackColor = ColorTween().animate(_controller);
   }
 
   @override
@@ -78,27 +78,35 @@ class _HCraftSwitchState extends State<HCraftSwitch>
   @override
   Widget build(BuildContext context) {
     final theme = HCraftTheme.of(context);
-    final colors = theme.colorScheme;
-    final opacity = _enabled ? 1.0 : 0.5;
-
-    // Rebuild color tween when theme changes.
-    _trackColor = ColorTween(
-      begin: colors.border,
-      end: colors.primary,
-    ).animate(_position);
+    final typo = theme.typography;
 
     final track = AnimatedBuilder(
       animation: _position,
       builder: (context, _) {
-        final thumbLeft = _thumbPadding +
-            (_trackWidth - _thumbSize - _thumbPadding * 2) * _position.value;
+        final thumbLeft = _thumbPadding + _thumbTravel * _position.value;
+
+        // Track color: off = grey-200, on = primary-600, disabled = grey-400.
+        final Color trackColor;
+        if (!_enabled) {
+          trackColor = HCraftColors.grey[400]!;
+        } else {
+          trackColor = Color.lerp(
+            HCraftColors.grey[200]!,
+            HCraftColors.primary[600]!,
+            _position.value,
+          )!;
+        }
+
+        // Thumb color: normal = white, disabled = grey-300.
+        final thumbColor =
+            _enabled ? HCraftColors.white : HCraftColors.grey[300]!;
 
         return Container(
           width: _trackWidth,
           height: _trackHeight,
           decoration: BoxDecoration(
-            color: _trackColor.value,
-            borderRadius: BorderRadius.circular(_trackHeight / 2),
+            color: trackColor,
+            borderRadius: BorderRadius.circular(12),
           ),
           child: Stack(
             children: [
@@ -110,22 +118,24 @@ class _HCraftSwitchState extends State<HCraftSwitch>
                   width: _thumbSize,
                   height: _thumbSize,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFFFFF),
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF000000).withValues(alpha: 0.1),
-                        blurRadius: 4,
-                        offset: const Offset(0, 1),
-                      ),
-                      if (_hovering && _enabled)
-                        BoxShadow(
-                          color:
-                              const Color(0xFF000000).withValues(alpha: 0.06),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                    ],
+                    color: thumbColor,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: _enabled
+                        ? [
+                            BoxShadow(
+                              color: HCraftColors.black.withValues(alpha: 0.1),
+                              blurRadius: 4,
+                              offset: const Offset(0, 1),
+                            ),
+                            if (_hovering)
+                              BoxShadow(
+                                color:
+                                    HCraftColors.black.withValues(alpha: 0.06),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                          ]
+                        : null,
                   ),
                 ),
               ),
@@ -143,56 +153,45 @@ class _HCraftSwitchState extends State<HCraftSwitch>
       child: GestureDetector(
         onTap: _toggle,
         behavior: HitTestBehavior.opaque,
-        child: AnimatedOpacity(
-          opacity: opacity,
-          duration: const Duration(milliseconds: 150),
-          child: widget.label != null || widget.description != null
-              ? Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(top: 1),
-                      child: track,
-                    ),
-                    const SizedBox(width: 10),
-                    Flexible(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (widget.label != null)
-                            Text(
-                              widget.label!,
-                              style: TextStyle(
-                                color: colors.text,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w400,
-                                fontFamily: theme.fontFamily,
-                                letterSpacing: -0.1,
-                                height: 1.3,
-                              ),
+        child: widget.label != null || widget.description != null
+            ? Row(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 1),
+                    child: track,
+                  ),
+                  const SizedBox(width: 10),
+                  Flexible(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (widget.label != null)
+                          Text(
+                            widget.label!,
+                            style: typo.small.regular.copyWith(
+                              color: HCraftColors.text.primary,
+                              height: 1.3,
                             ),
-                          if (widget.description != null) ...[
-                            const SizedBox(height: 2),
-                            Text(
-                              widget.description!,
-                              style: TextStyle(
-                                color: colors.textMuted,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w400,
-                                fontFamily: theme.fontFamily,
-                                height: 1.35,
-                              ),
+                          ),
+                        if (widget.description != null) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            widget.description!,
+                            style: typo.caption.regular.copyWith(
+                              color: HCraftColors.text.muted,
+                              height: 1.35,
                             ),
-                          ],
+                          ),
                         ],
-                      ),
+                      ],
                     ),
-                  ],
-                )
-              : track,
-        ),
+                  ),
+                ],
+              )
+            : track,
       ),
     );
 
